@@ -56,7 +56,7 @@ allocation-heavy workload under identical THP settings.
 - `include/` — Shared interfaces and data structures
 - `src/common/` — Shared memory allocation utilities
 - `src/benchmarks/` — Benchmark implementations
-- `src/observer/` — Fault handler and promotion worker (planned)
+- `src/observer/` — Fault handler and promotion worker
 - `src/policy/` — Promotion policies (planned)
 - `scripts/` — Experiment automation
 - `configs/` — Experiment configurations
@@ -195,6 +195,29 @@ sudo apt install libtcmalloc-minimal4
 The allocator comparison is primarily intended for BFS and PageRank, since the microbenchmark allocates its main arena directly using `mmap()`.
 
 ### Notes for Integration
+
+### Fault handler
+
+The handler receives missing-page faults from `userfaultfd`. It uses
+`UFFDIO_COPY` to put a page of zeros in memory. It records the first
+access to each 4 KiB page. It does not handle minor faults or
+write-protect faults.
+
+Before the benchmark accesses a region:
+
+- Call `fault_handler_start(&handler)`. Register each untouched, page-aligned anonymous range before benchmark threads access it and the handler supplies zero-filled 4 KiB pages for missing faults.
+- For policy-based promotion, create one `promo_policy` and one `promo_region` for each 2 MiB part of the arena. Attach all regions before registration and register each 2 MiB range with the same handler.
+- Stop benchmark access. Unregister each range before you free the arena, then stop the handler.
+- The handler reports first touches to the policy. It unregisters only the region selected by the policy. A worker tries to promote each selected region, unregister waits for work on that region to finish.
+
+
+
+After the benchmark stops, unregister the region. Then stop the handler.
+Do not free the memory before you unregister it. Keep the policy and
+region until the handler stops.
+
+If the policy selects the region, the handler unregisters it. Then the
+worker calls `MADV_COLLAPSE`. One handler supports one region at a time.
 
 - GAPBS graph adjacency arrays have been modified to use 2 MiB-aligned allocations.
 - Initial 4 KiB page backing was verified for both BFS and PageRank.

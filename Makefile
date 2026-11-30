@@ -21,16 +21,19 @@ check:
 	@echo "Shared headers compile sucessfully."
 
 
-EST_SRCS = $(wildcard tests/test_*.c)
+TEST_SRCS = $(wildcard tests/test_*.c)
 TEST_NAMES = $(patsubst tests/%.c,%,$(TEST_SRCS))
-TEST_BINS = $(addprefix bin/,$(TEST_NAMES))
+TEST_BINS = $(patsubst tests/%.c,bin/%,$(TEST_SRCS))
 ASAN_BINS = $(addprefix bin/asan/,$(TEST_NAMES))
 TSAN_BINS = $(addprefix bin/tsan/,$(TEST_NAMES))
 
 COMMON_SRCS = $(wildcard src/common/*.c)
 POLICY_SRCS = $(wildcard src/policy/*.c)
-LIB_SRCS = $(COMMON_SRCS) $(POLICY_SRCS)
+OBSERVER_SRCS = $(wildcard src/observer/*.c)
+LIB_SRCS = $(COMMON_SRCS) $(POLICY_SRCS) $(OBSERVER_SRCS)
 HEADERS = $(wildcard include/*.h)
+
+
 
 bin/%: tests/%.c $(LIB_SRCS) $(HEADERS)
 	@mkdir -p $(@D)
