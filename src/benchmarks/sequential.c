@@ -1,4 +1,5 @@
 #include "arena.h"
+#include "monitor.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -68,6 +69,14 @@ int main(int argc, char *argv[]) {
 		return 1;
 	}
 
+	monitor_t *monitor = NULL;
+
+	if (monitor_start(&monitor, arena.addr, arena.size) != 0) {
+		perror("monitor_start");
+		arena_destroy(&arena);
+		return 1;
+	}
+
 	size_t nb_region = arena.size / HUGE_PAGE_SIZE;
 	size_t page_to_touch = (HUGE_PAGE_SIZE/4096) * density / 100;
 	size_t hot_pages = (HUGE_PAGE_SIZE/4096) * hot_density / 100;
@@ -94,6 +103,7 @@ int main(int argc, char *argv[]) {
 
 	if (pthread_barrier_init(&barrier, NULL, nb_thread+1) != 0) {
 		fprintf(stderr, "Failed to initialize barrier\n");
+		monitor_stop(monitor);
 		arena_destroy(&arena);
 		return 1;
 	}
@@ -146,6 +156,12 @@ int main(int argc, char *argv[]) {
 	printf("Sum: %zu\n", sum);
 
 	pthread_barrier_destroy(&barrier);
+	if (monitor_stop(monitor) != 0) {
+		perror("monitor_stop");
+		arena_destroy(&arena);
+		return 1;
+	}
+
 	arena_destroy(&arena);
 
 	return 0;

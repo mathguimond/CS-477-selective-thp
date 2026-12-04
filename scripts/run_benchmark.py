@@ -13,6 +13,7 @@ parser.add_argument("--density", type=int, default=100)
 parser.add_argument("--hot-density", type=int)
 parser.add_argument("--pattern", choices=["sequential", "random"], default="sequential")
 parser.add_argument("--allocator", choices=["glibc", "tcmalloc"], default="glibc")
+parser.add_argument("--policy", default="off")
 args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
@@ -24,11 +25,16 @@ if args.allocator == "tcmalloc":
 else:
     env.pop("LD_PRELOAD", None)
 
+if args.policy == "off":
+    env.pop("SELECTIVE_THP_POLICY", None)
+else:
+    env["SELECTIVE_THP_POLICY"] = args.policy
+
 if args.benchmark == "micro":
     reps = args.reps if args.reps is not None else 100
     hot_density = args.hot_density if args.hot_density is not None else args.density
 
-    cmd = ["/tmp/sequential", str(args.memory_mib), str(reps), str(args.density), str(args.threads), args.pattern, str(hot_density)]
+    cmd = [str(root / "bin/sequential"), str(args.memory_mib), str(reps), str(args.density), str(args.threads), args.pattern, str(hot_density)]
 
 else:
     reps = args.reps if args.reps is not None else 1

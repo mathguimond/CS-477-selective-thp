@@ -90,11 +90,16 @@ make clean         # Remove generated build files
 ```
 
 
-Tests link all of `src/common/*.c` and `src/policy/*.c`, and are built
-with `-pthread`. Binaries go to `bin/`, `bin/asan/` and `bin/tsan/`.
- 
-`make` itself only verifies that the shared headers compile. Benchmark
-build targets will be added during implementation.
+Tests link the common, observer, and policy sources. `make` checks the shared headers, while `make test` runs the unit tests.
+Build the benchmarks from the project root:
+
+```bash
+make bin/sequential
+make gapbs
+make test
+```
+
+Executables are located in `bin/sequential`, `third_party/gapbs/bfs`, and `third_party/gapbs/pr`.
 
 
 ## Benchmarks
@@ -130,12 +135,8 @@ cd ../..
 Compile the benchmarks:
 
 ```bash
-make -C third_party/gapbs -j2 bfs pr
-
-gcc -O2 -pthread -Iinclude -D_GNU_SOURCE -std=c11 \
-    -Wall -Wextra -Wpedantic \
-    src/common/arena.c src/benchmarks/sequential.c \
-    -o /tmp/sequential
+make bin/sequential
+make gapbs
 ```
 
 ### Running Benchmarks
@@ -170,6 +171,24 @@ python3 scripts/run_benchmark.py --benchmark pagerank \
 
 For GAPBS, `--graph-scale N` generates a graph with approximately 2^N vertices. The default is 18.
 
+
+### Selective THP Monitoring
+
+Monitoring is disabled by default. Use `--policy` to enable the fault handler and choose a promotion policy.
+
+```bash
+python3 scripts/run_benchmark.py --benchmark micro \
+    --memory-mib 128 --density 25 --policy "kind=threshold,density=25%"
+
+python3 scripts/run_benchmark.py --benchmark bfs \
+    --graph-scale 18 --policy "kind=threshold,density=25%"
+```
+
+Use `--policy off` to run without monitoring.
+
+The handler tracks initial 4 KiB page faults and promotes selected 2 MiB regions using `MADV_COLLAPSE`. It reports fault counts, promotion decisions, successful promotions, failures, and collapse time.
+
+
 ### Allocator Selection
 
 The runner supports two allocators:
@@ -194,37 +213,20 @@ sudo apt install libtcmalloc-minimal4
 
 The allocator comparison is primarily intended for BFS and PageRank, since the microbenchmark allocates its main arena directly using `mmap()`.
 
-### Notes for Integration
 
-### Fault handler
+### Integration Details
 
-The handler receives missing-page faults from `userfaultfd`. It uses
-`UFFDIO_COPY` to put a page of zeros in memory. It records the first
-access to each 4 KiB page. It does not handle minor faults or
-write-protect faults.
+All three benchmarks are integrated with the fault handler through `include/monitor.h` and `src/common/monitor.c`.
 
-Before the benchmark accesses a region:
+- The microbenchmark registers its arena before the first memory access.
+- BFS and PageRank register their final graph adjacency arrays before those arrays are populated.
+- For GAPBS, first-touch tracking occurs during graph construction, and pending promotions finish before algorithm timing begins.
+- All monitored regions are unregistered before their memory is freed.
+- GAPBS modifications are maintained in `patches/gapbs-alignment.patch`.
+- Hardware TLB-miss measurements should be performed on a machine with accessible performance counters.
 
-- Call `fault_handler_start(&handler)`. Register each untouched, page-aligned anonymous range before benchmark threads access it and the handler supplies zero-filled 4 KiB pages for missing faults.
-- For policy-based promotion, create one `promo_policy` and one `promo_region` for each 2 MiB part of the arena. Attach all regions before registration and register each 2 MiB range with the same handler.
-- Stop benchmark access. Unregister each range before you free the arena, then stop the handler.
-- The handler reports first touches to the policy. It unregisters only the region selected by the policy. A worker tries to promote each selected region, unregister waits for work on that region to finish.
+The three benchmarks have passed initial correctness tests with monitoring enabled and disabled. Full performance evaluation is still pending.
 
-
-
-After the benchmark stops, unregister the region. Then stop the handler.
-Do not free the memory before you unregister it. Keep the policy and
-region until the handler stops.
-
-If the policy selects the region, the handler unregisters it. Then the
-worker calls `MADV_COLLAPSE`. One handler supports one region at a time.
-
-- GAPBS graph adjacency arrays have been modified to use 2 MiB-aligned allocations.
-- Initial 4 KiB page backing was verified for both BFS and PageRank.
-- The benchmarks currently run independently of the `userfaultfd` handler.
-- Future integration requires registering monitored memory regions before their first accesses and safely unregistering them before deallocation.
-- Hardware TLB-miss counters are unavailable in our VirtualBox VM. Final performance measurements should use a machine supporting hardware performance counters.
-- GAPBS modifications are stored in `patches/gapbs-alignment.patch`, rather than committed directly to the upstream submodule.
 
 ## Promotion Policy
  

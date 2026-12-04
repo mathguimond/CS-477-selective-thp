@@ -1,7 +1,7 @@
 CC = gcc
 
 CPPFLAGS = -Iinclude -D_GNU_SOURCE
-CFLAGS = -std=c11 -Wall -Wextra -Wpedantic
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -pthread
 
 DEBUG_FLAGS = -O0 -g3
 RELEASE_FLAGS = -O2 -g
@@ -9,7 +9,7 @@ RELEASE_FLAGS = -O2 -g
 LINUX_SRC ?=
 
 # Sanitizer builds
-ASAN_FLAGS = -O1 -g -fsanitize=adress,undefined -fno-sanitize-recover=all
+ASAN_FLAGS = -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all
 TSAN_FLAGS = -O1 -g -fsanitize=thread
 
 .PHONY: all check test test-asan test-tsan test-all check-kernel clean
@@ -33,6 +33,27 @@ OBSERVER_SRCS = $(wildcard src/observer/*.c)
 LIB_SRCS = $(COMMON_SRCS) $(POLICY_SRCS) $(OBSERVER_SRCS)
 HEADERS = $(wildcard include/*.h)
 
+bin/sequential: src/benchmarks/sequential.c $(LIB_SRCS) $(HEADERS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(RELEASE_FLAGS) $< $(LIB_SRCS) -o $@
+
+GAPBS_DIR = third_party/gapbs
+GAPBS_FLAGS = -std=c++11 -O3 -Wall -fopenmp -pthread -Iinclude
+
+MONITOR_OBJS = $(patsubst %.c,build/%.o,$(LIB_SRCS))
+
+build/%.o: %.c $(HEADERS)
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(RELEASE_FLAGS) -c $< -o $@
+
+$(GAPBS_DIR)/bfs: $(GAPBS_DIR)/src/bfs.cc $(wildcard $(GAPBS_DIR)/src/*.h) $(MONITOR_OBJS)
+	$(CXX) $(GAPBS_FLAGS) $< $(MONITOR_OBJS) -o $@
+
+$(GAPBS_DIR)/pr: $(GAPBS_DIR)/src/pr.cc $(wildcard $(GAPBS_DIR)/src/*.h) $(MONITOR_OBJS)
+	$(CXX) $(GAPBS_FLAGS) $< $(MONITOR_OBJS) -o $@
+
+.PHONY: gapbs
+gapbs: $(GAPBS_DIR)/bfs $(GAPBS_DIR)/pr
 
 
 bin/%: tests/%.c $(LIB_SRCS) $(HEADERS)
