@@ -6,6 +6,15 @@
 #include <stdlib.h>
 #include <pthread.h>
 #include <string.h>
+#include <stdint.h>
+
+// Hashed cache line per page, so accesses don't all hit the same cache sets
+static inline size_t line_offset(size_t region, size_t page) {
+	uint32_t key = (uint32_t)(region * (HUGE_PAGE_SIZE / 4096) + page);
+	// Multiplicative hash: 2654435761 ~ 2^32/golden ratio spreads consecutive
+	// keys evenly; keep the top 6 bits to pick one of the 64 lines in a page
+	return (size_t)((key * 2654435761u) >> 26) * 64;
+}
 
 typedef struct {
 	volatile char *memory;
@@ -26,7 +35,7 @@ void *worker(void *arg) {
 
 	for (size_t region = w->start_region; region < w->end_region; region++) {
 		for (size_t p = 0; p < w->page_to_touch; p++) {
-			w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096] = 1;
+			w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096 + line_offset(region, w->page_order[p])] = 1;
 		}
 	}
 
@@ -37,7 +46,7 @@ void *worker(void *arg) {
 	for (size_t r=0; r< w->reps; r++) {
 		for (size_t region = w->start_region; region < w->end_region; region++) {
 			for (size_t p=0; p < w->hot_pages; p++) {
-				sum += w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096];
+				sum += w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096 + line_offset(region, w->page_order[p])];
 			}
 		}
 	}
