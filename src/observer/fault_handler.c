@@ -76,6 +76,17 @@ static int unregister_range(fault_handler_t *handler, struct fault_range *range)
 	return result;
 }
 
+static void wake_page(fault_handler_t *handler, uintptr_t page) {
+	struct uffdio_range request = {
+		.start = page,
+		.len = handler->page_size
+	};
+	int result;
+	do {
+		result = ioctl(handler->uffd, UFFDIO_WAKE, &request);
+	} while (result < 0 && errno == EINTR);
+}
+
 static void *collapse_worker(void *argument) {
 	fault_handler_t *handler = argument;
 	pthread_mutex_lock(&handler->mutex);
@@ -182,8 +193,12 @@ static void *handle_faults(void *argument) {
 			}
 		}
 		if (range == NULL) {
-			// an event can remain after unregistering the range
+			// an event can remain after unregistering the range. The
+			// faulting thread is still asleep on the userfaultfd, so it
+			// must be woken; it then retries without uffd and faults
+			// normally. Dropping the event silently hangs that thread.
 			pthread_mutex_unlock(&handler->mutex);
+			wake_page(handler, page);
 			continue;
 		}
 		uintptr_t base = (uintptr_t)range->address;
@@ -221,6 +236,10 @@ static void *handle_faults(void *argument) {
 			}
 		}
 		pthread_mutex_unlock(&handler->mutex);
+		if (result < 0 && failure == EEXIST) {
+			// the page is already mapped but UFFDIO_COPY did not wake the waiter
+			wake_page(handler, page);
+		}
 		if (result < 0 && failure != EEXIST) {
 			errno = failure;
 			break;
