@@ -76,6 +76,31 @@ static int unregister_range(fault_handler_t *handler, struct fault_range *range)
 	return result;
 }
 
+// registered range containing page, or NULL; caller holds the mutex
+static struct fault_range *find_range(fault_handler_t *handler, uintptr_t page) {
+	if (handler->policy != NULL) {
+		// policy ranges are consecutive 2 MiB regions (enforced on attach)
+		uintptr_t base = (uintptr_t)handler->ranges[0].address;
+		if (page < base) {
+			return NULL;
+		}
+		size_t i = (page - base) / PROMO_REGION_SIZE;
+		if (i >= handler->range_count || !handler->ranges[i].registered) {
+			return NULL;
+		}
+		return &handler->ranges[i];
+	}
+	// without a policy there are only a few ranges of any length
+	for (size_t i = 0; i < handler->range_count; i++) {
+		struct fault_range *candidate = &handler->ranges[i];
+		uintptr_t base = (uintptr_t)candidate->address;
+		if (candidate->registered && page >= base && page - base < candidate->length) {
+			return candidate;
+		}
+	}
+	return NULL;
+}
+
 static void wake_page(fault_handler_t *handler, uintptr_t page) {
 	struct uffdio_range request = {
 		.start = page,
@@ -182,16 +207,7 @@ static void *handle_faults(void *argument) {
 		uintptr_t page = message.arg.pagefault.address;
 		page -= page % handler->page_size;
 		pthread_mutex_lock(&handler->mutex);
-		struct fault_range *range = NULL;
-		for (size_t i = 0; i < handler->range_count; i++) {
-			struct fault_range *candidate = &handler->ranges[i];
-			uintptr_t base = (uintptr_t)candidate->address;
-			if (candidate->registered && page >= base &&
-				page - base < candidate->length) {
-				range = candidate;
-				break;
-			}
-		}
+		struct fault_range *range = find_range(handler, page);
 		if (range == NULL) {
 			// an event can remain after unregistering the range. The
 			// faulting thread is still asleep on the userfaultfd, so it
@@ -354,12 +370,13 @@ int fault_handler_attach_policy(fault_handler_t *handler, promo_policy *policy,
 		errno = EINVAL;
 		return -1;
 	}
-	for (size_t i = 0; i < handler->range_count; i++) {
-		if (handler->ranges[i].address == (void *)(uintptr_t)region->base) {
-			pthread_mutex_unlock(&handler->mutex);
-			errno = EEXIST;
-			return -1;
-		}
+	// regions must be attached in order, each the 2 MiB block after the last,
+	// so a fault address maps to its region by index
+	if (handler->range_count > 0 && region->base != (uintptr_t)handler->ranges[0].address +
+		handler->range_count * PROMO_REGION_SIZE) {
+		pthread_mutex_unlock(&handler->mutex);
+		errno = EINVAL;
+		return -1;
 	}
 	if (grow_ranges(handler) < 0) {
 		pthread_mutex_unlock(&handler->mutex);

@@ -9,7 +9,8 @@ typedef struct fault_handler fault_handler_t;
 
 int fault_handler_start(fault_handler_t **handler);
 
-// attach each policy region before registration
+// attach each policy region before registration, in address order: each
+// region must be the 2 MiB block right after the previous one (EINVAL otherwise)
 int fault_handler_attach_policy(fault_handler_t *handler, promo_policy *policy,
 	promo_region *region);
 

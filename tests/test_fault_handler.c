@@ -2,6 +2,7 @@
 #include "fault_handler.h"
 
 #include <assert.h>
+#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <unistd.h>
@@ -235,6 +236,31 @@ static void test_four_concurrent_regions(void) {
 	arena_destroy(&arena);
 }
 
+static void test_attach_order(void) {
+	arena_t arena;
+	fault_handler_t *handler = NULL;
+	promo_policy policy;
+	promo_region regions[3];
+	promo_config config;
+	promo_config_default(&config);
+	assert(arena_create(&arena, 3 * HUGE_PAGE_SIZE) == 0);
+	assert(promo_policy_init(&policy, &config) == 0);
+	for (size_t i = 0; i < 3; i++) {
+		assert(promo_region_init(&regions[i],
+			(uintptr_t)arena.addr + i * HUGE_PAGE_SIZE) == 0);
+	}
+	assert(fault_handler_start(&handler) == 0);
+	assert(fault_handler_attach_policy(handler, &policy, &regions[0]) == 0);
+	// regions must be consecutive: a gap or a repeat is rejected
+	assert(fault_handler_attach_policy(handler, &policy, &regions[2]) == -1 && errno == EINVAL);
+	assert(fault_handler_attach_policy(handler, &policy, &regions[0]) == -1 && errno == EINVAL);
+	assert(fault_handler_attach_policy(handler, &policy, &regions[1]) == 0);
+	assert(fault_handler_attach_policy(handler, &policy, &regions[2]) == 0);
+	assert(fault_handler_stop(handler) == 0);
+	promo_policy_destroy(&policy);
+	arena_destroy(&arena);
+}
+
 int main(void) {
 	test_missing_faults();
 	test_policy(PROMO_POLICY_NEVER);
@@ -244,6 +270,7 @@ int main(void) {
 	test_two_regions(PROMO_POLICY_ALWAYS);
 	test_region_isolation();
 	test_four_concurrent_regions();
+	test_attach_order();
 	puts("all fault handler tests passed");
 	return 0;
 }
