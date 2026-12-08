@@ -7,6 +7,8 @@
 \usepackage{float}
 \usepackage{pgfplots}
 \usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 
 \pgfplotsset{compat=1.18}
 \hypersetup{hidelinks}
@@ -159,7 +161,73 @@ the graph adjacency arrays use 2 MiB-aligned allocations.
 Each benchmark can run with monitoring disabled or with a selected
 policy. The \texttt{monitor\_start} and \texttt{monitor\_stop}
 interface connects the benchmark to the fault handler, promotion
-policy, and collapse worker.
+policy, and collapse worker. Figure~\ref{fig:architecture} shows
+how these components handle a first access and make a promotion
+decision.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    stage/.style={
+        draw=black!55,
+        rounded corners=1mm,
+        align=center,
+        font=\footnotesize,
+        text width=6.4cm,
+        inner sep=2mm
+    },
+    result/.style={
+        draw=black!55,
+        rounded corners=1mm,
+        align=center,
+        font=\scriptsize,
+        text width=1.9cm,
+        minimum height=1cm,
+        inner sep=1mm
+    },
+    flow/.style={
+        -{Latex[length=1.5mm]},
+        thin,
+        draw=black!65
+    }
+]
+
+\node[stage,fill=gray!14] (setup) at (0,0)
+    {\textbf{Benchmark / monitor}\\
+     Allocate and register an untouched 2 MiB range};
+
+\node[stage,fill=blue!12] (fault) at (0,-1.5)
+    {\textbf{Fault handler}\\
+     Resolve the first-access fault with a zero-filled 4 KiB page};
+
+\node[stage,fill=green!12] (policy) at (0,-3.0)
+    {\textbf{Promotion policy}\\
+     Record the touched page and choose an action};
+
+\draw[flow] (setup.south) -- (fault.north);
+\draw[flow] (fault.south) -- (policy.north);
+
+\node[result,fill=gray!14] (wait) at (-2.4,-4.8)
+    {Below threshold\\Keep monitoring};
+
+\node[result,fill=gray!14] (reject) at (0,-4.8)
+    {Reject\\Unregister region};
+
+\node[result,fill=orange!17] (promote) at (2.4,-4.8)
+    {Promote\\Unregister; worker
+     attempts collapse};
+
+\draw[thin,black!65] (policy.south) -- (0,-4.0);
+\draw[thin,black!65] (-2.4,-4.0) -- (2.4,-4.0);
+\draw[flow] (-2.4,-4.0) -- (wait.north);
+\draw[flow] (0,-4.0) -- (reject.north);
+\draw[flow] (2.4,-4.0) -- (promote.north);
+
+\end{tikzpicture}
+\caption{Fault-guided promotion path and the three policy outcomes
+for a 2 MiB region.}
+\label{fig:architecture}
+\end{figure}
 
 \subsection{Fault Observation and Page-Fault Handling}
 
