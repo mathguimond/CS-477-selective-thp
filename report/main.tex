@@ -1,0 +1,418 @@
+\documentclass[letterpaper,twocolumn,10pt]{article}
+
+\usepackage[top=1in,bottom=1in,left=.75in,right=.75in]{geometry}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{pgfplots}
+\usepackage{hyperref}
+
+\pgfplotsset{compat=1.18}
+\hypersetup{hidelinks}
+
+\setlength{\columnsep}{.33in}
+\setlength{\parskip}{0.5\baselineskip}
+\setlength{\parindent}{0pt}
+
+\title{TITLE: Fault-Guided Selective Huge Pages}
+\author{Serhat Bozkurt \and Mathieu Guimond \and
+Martin Sanchez Lopez \and Aurore Ruobing Zhang}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Large memory footprints can increase translation lookaside buffer
+(TLB) misses. Transparent Huge Pages (THPs) increase TLB coverage,
+but promoting sparsely accessed regions can consume additional
+physical memory and introduce overhead. We investigate whether
+initial accesses to 4 KiB pages within each 2 MiB region can guide
+selective promotion. Our approach uses Linux's \texttt{userfaultfd}
+interface to observe first accesses and \texttt{MADV\_COLLAPSE} to
+request promotion. We study the trade-off using a configurable
+microbenchmark, BFS, and PageRank. Existing measurements comparing
+Linux's \texttt{madvise} and \texttt{always} THP modes show that the
+benefit depends on access density and workload. These baseline
+results establish sensitivity to THPs; they do not yet measure the
+performance or memory savings of our selective policy.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Problem and motivation}
+
+As applications access larger amounts of memory,
+virtual-to-physical address translation can become a significant
+source of performance overhead. Processors use a Translation
+Lookaside Buffer (TLB) to cache recent address translations and
+avoid repeated page table walks. Since the TLB has a limited
+capacity, applications that access large memory regions are more
+likely to experience frequent TLB misses.
+
+Linux typically uses 4 KiB memory pages but also supports 2 MiB
+huge pages. A single huge page covers the same memory range as
+512 regular pages, allowing the TLB to cover a larger address
+space and potentially reducing the number of misses. However,
+the benefits of huge pages depend on how applications access
+their allocated memory. Promoting a partially accessed 2 MiB
+region may increase physical memory consumption without
+significantly improving performance. Allocating and promoting
+huge pages can also introduce additional overhead.
+
+This project investigates whether early memory access patterns
+can be used to make more selective huge-page promotion
+decisions. Rather than promoting every eligible region, we track
+which 4 KiB pages an application initially accesses within each
+2 MiB region and use this information to decide whether to
+promote it. Our objective is to approach the performance of
+always-enabled Transparent Huge Pages (THPs), ideally within
+5\%, while reducing unnecessary huge-page usage. We evaluate
+this trade-off using a configurable memory microbenchmark and
+two graph-processing workloads.
+
+\subsection{Background}
+
+Transparent Huge Pages are a Linux memory-management feature
+allowing applications to use larger pages without managing them
+explicitly. Depending on kernel configuration, Linux can allocate
+huge pages directly or promote existing smaller pages in the
+background through the \texttt{khugepaged} daemon. The
+\texttt{always}, \texttt{madvise}, and \texttt{never} modes provide
+different levels of automatic promotion and application control
+\cite{thp}.
+
+Although huge pages increase TLB coverage, their effectiveness
+depends largely on the distribution of memory accesses. Densely
+accessed memory regions are generally good candidates for
+promotion, while regions containing only a few accessed pages
+may benefit less. Promoting sparse regions can require physical
+memory to be allocated for previously untouched pages,
+increasing overall memory consumption. The effectiveness of a
+promotion policy must therefore be evaluated in terms of both
+performance and memory consumption, rather than simply the
+number of huge pages allocated.
+
+Our implementation uses Linux's \texttt{userfaultfd} interface to
+monitor initial memory accesses. This interface allows a
+userspace handler to intercept page faults within registered
+memory regions. In missing-page mode, the handler receives a
+notification upon the first access to an unpopulated page and
+can resolve the fault using \texttt{UFFDIO\_COPY}
+\cite{userfaultfd}. By recording these events, we track the
+number of pages accessed and identify contiguous sequences of
+accesses within each 2 MiB region.
+
+Once a region meets the configured promotion criteria, our
+system unregisters it from \texttt{userfaultfd} and requests
+promotion through \texttt{madvise(MADV\_COLLAPSE)}. This approach
+allows us to experiment with different promotion policies
+without modifying the Linux kernel. However, handling page
+faults in userspace introduces overhead that must be considered
+when evaluating selective promotion.
+
+\subsection{Related Work}
+
+The existing Linux THP implementation serves as the main
+reference for our project. Linux supports both automatic
+huge-page allocation and background promotion through
+\texttt{khugepaged}, but neither mechanism selects individual
+regions based on our proposed first-touch density and
+contiguous-access thresholds. We investigate whether using
+these criteria in promotion decisions provides a better balance
+between performance and memory consumption.
+
+Previous research has explored how huge-page management
+policies can improve memory efficiency. Kwon et al. introduced
+Ingens, a framework that coordinates huge-page management
+based on memory utilization, access frequency, and physical
+memory contiguity. Their work demonstrates that considering
+these factors in allocation and promotion decisions can improve
+performance while reducing memory waste \cite{ingens}.
+
+Temeraire, a huge-page-aware extension to Google's TCMalloc
+allocator, approaches the problem through memory allocation
+rather than page-fault monitoring. It improves memory placement
+within the allocator to increase huge-page coverage while
+limiting fragmentation \cite{temeraire}. This work illustrates
+how memory allocation strategies affect the effectiveness of
+huge pages.
+
+Our project focuses specifically on whether the information
+collected during the initial accesses to a memory region is
+sufficient to make effective promotion decisions. We compare
+our policy against standard Linux THP configurations and examine
+how workload characteristics and memory allocators influence
+the results.
+
+\section{Methodology and System Design}
+
+\subsection{Workloads and Overall Design}
+
+We use a configurable microbenchmark, breadth-first search (BFS),
+and PageRank from the GAP Benchmark Suite (GAPBS). The microbenchmark
+allocates a 2 MiB-aligned anonymous memory range and separates
+initial page accesses from repeated accesses. For BFS and PageRank,
+the graph adjacency arrays use 2 MiB-aligned allocations.
+
+Each benchmark can run with monitoring disabled or with a selected
+policy. The \texttt{monitor\_start} and \texttt{monitor\_stop}
+interface connects the benchmark to the fault handler, promotion
+policy, and collapse worker.
+
+\subsection{Fault Observation and Page-Fault Handling}
+
+The \texttt{SELECTIVE\_THP\_POLICY} setting selects the policy.
+Before a benchmark accesses a monitored range,
+\texttt{monitor\_start} checks its size and 2 MiB alignment. It
+creates one policy record per region and registers each region with
+Linux's \texttt{userfaultfd} interface in missing-page mode. The
+monitor calls \texttt{MADV\_DONTNEED} before registration, so setup
+must occur before the program stores useful data in the range.
+
+A dedicated thread waits for page-fault events. For each event, the
+handler aligns the fault address to a 4 KiB page and finds its
+2 MiB region. It supplies a zero-filled page with
+\texttt{UFFDIO\_COPY}. Only after the copy succeeds does it count
+the resolved fault and report the page to the policy.
+
+The policy can tell the handler to continue monitoring, promote the
+region, or stop monitoring it. For either final decision, the
+handler unregisters the region. If a fault event was already
+queued, the handler wakes the affected thread so the kernel can
+resolve its fault. During shutdown, the monitor waits for pending
+collapse work before the benchmark releases the memory.
+
+\subsection{Promotion Policy and Collapse Worker}
+
+Table~\ref{tab:policy-defaults}
+
+\begin{table}[H]
+\centering
+\caption{Default settings for the selective policy.}
+\label{tab:policy-defaults}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Setting & Default \\
+\midrule
+Policy & \texttt{threshold} \\
+Density threshold & 256 of 512 pages (50\%) \\
+Contiguous-run threshold & 64 pages \\
+Threshold combination & density only \\
+Promotion budget & unlimited \\
+Maximum collapse attempts & 3 \\
+First retry delay & 5 ms \\
+Maximum retry delay & 200 ms \\
+Worker count & 1 (advisory) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Experimental Evaluation}
+
+\subsection{Benchmarks}
+
+The microbenchmark was evaluated using different memory sizes,
+access densities, sequential and random access patterns, and
+thread counts. BFS and PageRank were tested using generated
+graphs at scales 18 and 20, corresponding to approximately
+262,000 and 1.05 million vertices. These workloads allow us to
+examine how memory access characteristics affect TLB behavior
+and sensitivity to huge pages, both under controlled access
+patterns and in graph-processing applications.
+
+All measurements ran on the course machine (Linux
+6.8.0-90-generic; 16 GiB RAM) with two threads unless otherwise
+stated. We compared system THP modes \texttt{madvise} and
+\texttt{always}, with the custom promotion policy disabled. Each
+configuration was executed five times. We report means of the
+benchmark timings and use \texttt{perf stat} to collect
+\texttt{dTLB-load-misses} across each process run.
+Microbenchmark timings separate cold and hot phases; graph
+trial times exclude graph generation and construction.
+
+The controlled benchmark shows that access density changes the
+trade-off. For dense 512 MiB accesses, THP \texttt{always}
+reduced hot time by 29.4\% and cold time by 46.2\% relative to
+\texttt{madvise}. At 25\% density, hot time improved by 16.4\%,
+but cold time rose from 37.1 to 95.4 ms: allocating a full huge
+page can be expensive when only a fraction of its contents is
+accessed. The recorded TLB misses fell by over 99\% in both
+cases (Table~\ref{tab:microbenchmark}).
+
+\begin{table}[H]
+\centering
+\caption{Microbenchmark comparison (2 threads, 100 hot repetitions).
+Hot time is per repetition.}
+\label{tab:microbenchmark}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Workload & THP mode & Cold (ms) & Hot (ms) & dTLB misses \\
+\midrule
+128 MiB, 100\% & \texttt{madvise} & 37.53 & 0.165 & 3.31 M \\
+               & \texttt{always}  & 21.63 & 0.139 & 2.07k \\
+512 MiB, 100\% & \texttt{madvise} & 160.33 & 0.905 & 13.18 M \\
+               & \texttt{always}  & 86.30 & 0.639 & 3.24k \\
+512 MiB, 25\%  & \texttt{madvise} & 37.10 & 0.183 & 3.31 M \\
+               & \texttt{always}  & 95.41 & 0.153 & 7.37k \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Within the \texttt{madvise} baseline, switching from sequential
+to random access at 512 MiB and 25\% density increased hot time
+from 0.183 to 0.199 ms (8.3\%) with nearly unchanged dTLB
+misses. Increasing threads from one to four reduced hot time
+from 0.427 to 0.089 ms while the miss count remained near
+3.31 million. These comparisons help separate access-order
+and parallelism effects from page-size sensitivity.
+
+BFS benefited more than PageRank at both graph sizes
+(Table~\ref{tab:gapbs}). This difference indicates that the
+value of huge pages depends on the workload, not simply the
+number of pages accessed.
+
+\begin{table}[H]
+\centering
+\caption{GAPBS algorithm trial times and process-level dTLB misses.}
+\label{tab:gapbs}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Workload & THP mode & Trial (ms) & Reduction & dTLB misses \\
+\midrule
+BFS 18      & \texttt{madvise} & 4.094   & --    & 1.22 M \\
+            & \texttt{always}  & 3.696   & 9.7\% & 78.8k \\
+BFS 20      & \texttt{madvise} & 14.356  & --    & 21.49 M \\
+            & \texttt{always}  & 13.154  & 8.4\% & 92.8k \\
+PageRank 18 & \texttt{madvise} & 42.804  & --    & 1.23 M \\
+            & \texttt{always}  & 41.436  & 3.2\% & 83.7k \\
+PageRank 20 & \texttt{madvise} & 285.784 & --    & 21.58 M \\
+            & \texttt{always}  & 276.570 & 3.2\% & 103.4k \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Figure~\ref{fig:reductions} summarizes the reductions in the
+timed hot or algorithm phase; graph results should not be
+interpreted as end-to-end speedups.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=.85\textwidth,
+    height=2.5in,
+    ymin=0,
+    ymax=32,
+    ylabel={Time reduction (\%)},
+    symbolic x coords={
+      Micro 128 dense,
+      Micro 512 dense,
+      Micro 512 sparse,
+      BFS 18,
+      BFS 20,
+      PageRank 18,
+      PageRank 20
+    },
+    xtick=data,
+    x tick label style={rotate=25,anchor=east,font=\small},
+    nodes near coords,
+    bar width=19pt,
+    enlarge x limits=.08
+]
+\addplot coordinates {
+    (Micro 128 dense,16.0)
+    (Micro 512 dense,29.4)
+    (Micro 512 sparse,16.4)
+    (BFS 18,9.7)
+    (BFS 20,8.4)
+    (PageRank 18,3.2)
+    (PageRank 20,3.2)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Reduction in benchmark hot-phase or graph trial time
+under THP \texttt{always} relative to \texttt{madvise}.}
+\label{fig:reductions}
+\end{figure*}
+
+For GAPBS, \texttt{perf} also counts TLB events from graph
+generation, construction, and the Python launcher; therefore,
+the TLB counts do not isolate BFS or PageRank execution. We use
+them as whole-process indicators only. The current results
+establish workload sensitivity to THPs, not the performance or
+memory savings of the proposed selective policy.
+
+\section{Correctness and Limitations}
+
+\subsection{Fault Handler Correctness}
+
+The fault-handler tests first check how the handler resolves missing
+pages. An untouched page reads as zero, and concurrent accesses by
+two threads to the same page do not count it as two resolved pages.
+The tests also cover the \texttt{never}, \texttt{always}, and
+threshold policy decisions, multiple regions, concurrent accesses
+to those regions, and rejection of regions attached out of address
+order. Separate policy tests check the density and contiguous-run
+thresholds, retry behavior, and concurrent threshold crossing.
+
+These tests check the handler and its decisions, but a decision to
+promote does not establish that the kernel created a huge page. The
+fault-handler tests accept either a promoted or an abandoned state
+after a collapse attempt. The performance evaluation must therefore
+measure actual huge-page coverage separately.
+
+\subsection{Assumptions and Limitations}
+
+Monitoring must start before the program stores useful data in a
+registered range. Before registration, the monitor calls
+\texttt{MADV\_DONTNEED}, which discards existing contents. The
+policy requires consecutive, 2 MiB-aligned regions and assumes
+4 KiB base pages. Because one handler thread processes missing-page
+faults, concurrent first accesses may add userspace handling
+overhead.
+
+The policy records the first access to each page but does not track
+later repetitive accesses to that page. A region that does not meet the
+promotion threshold stays registered, so each newly touched page
+still triggers a handler fault. This implementation also has no
+demotion path after promotion. These limits matter when interpreting
+the selective-policy results.
+
+\section{Conclusion and Team Contributions}
+
+\begin{thebibliography}{9}
+
+\bibitem{thp}
+Linux Kernel Documentation.
+\url{https://www.kernel.org/doc/html/latest/admin-guide/mm/transhuge.html}.
+
+\bibitem{userfaultfd}
+Linux Kernel Documentation.
+\url{https://www.kernel.org/doc/html/v6.5/admin-guide/mm/userfaultfd.html}.
+
+\bibitem{ingens}
+Y. Kwon et al. (2016).
+\url{https://www.usenix.org/conference/osdi16/technical-sessions/presentation/kwon}.
+OSDI '16.
+
+\bibitem{temeraire}
+A. H. Hunter et al. (2021).
+\url{https://www.usenix.org/conference/osdi21/presentation/hunter}.
+OSDI '21.
+
+\end{thebibliography}
+
+\end{document}
