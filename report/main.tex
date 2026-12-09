@@ -17,7 +17,7 @@
 \setlength{\parskip}{0.5\baselineskip}
 \setlength{\parindent}{0pt}
 
-\title{TITLE: Fault-Guided Selective Huge Pages}
+\title{Fault-Guided Selective Huge Pages}
 \author{Serhat Bozkurt \and Mathieu Guimond \and
 Martin Sanchez Lopez \and Aurore Ruobing Zhang}
 \date{}
@@ -155,7 +155,9 @@ the results.
 We use a configurable microbenchmark, breadth-first search (BFS),
 and PageRank from the GAP Benchmark Suite (GAPBS). The microbenchmark
 allocates a 2 MiB-aligned anonymous memory range and separates
-initial page accesses from repeated accesses. For BFS and PageRank,
+initial page accesses from repeated accesses. Each page access
+uses a fixed, hashed cache-line offset within its 4 KiB page,
+rather than always accessing the first byte. For BFS and PageRank,
 the graph adjacency arrays use 2 MiB-aligned allocations.
 
 Each benchmark can run with monitoring disabled or with a selected
@@ -304,14 +306,15 @@ benchmark timings and use \texttt{perf stat} to collect
 Microbenchmark timings separate cold and hot phases; graph
 trial times exclude graph generation and construction.
 
-The controlled benchmark shows that access density changes the
-trade-off. For dense 512 MiB accesses, THP \texttt{always}
-reduced hot time by 29.4\% and cold time by 46.2\% relative to
-\texttt{madvise}. At 25\% density, hot time improved by 16.4\%,
-but cold time rose from 37.1 to 95.4 ms: allocating a full huge
-page can be expensive when only a fraction of its contents is
-accessed. The recorded TLB misses fell by over 99\% in both
-cases (Table~\ref{tab:microbenchmark}).
+The microbenchmark shows that THPs greatly reduce TLB misses,
+but access density affects the cost of initial allocation.
+At 512 MiB and full density, THP \texttt{always} reduced hot time
+by 72.6\% and cold time by 42.7\% relative to \texttt{madvise}.
+At 25\% density, hot time fell by 76.9\%, but cold time rose
+from 37.3 to 86.6 ms. Allocating a full huge page can therefore
+increase initialization cost when only part of the region is
+accessed. TLB misses fell by over 99.9\% in both cases
+(Table~\ref{tab:microbenchmark}).
 
 \begin{table}[H]
 \centering
@@ -325,24 +328,24 @@ Hot time is per repetition.}
 \toprule
 Workload & THP mode & Cold (ms) & Hot (ms) & dTLB misses \\
 \midrule
-128 MiB, 100\% & \texttt{madvise} & 37.53 & 0.165 & 3.31 M \\
-               & \texttt{always}  & 21.63 & 0.139 & 2.07k \\
-512 MiB, 100\% & \texttt{madvise} & 160.33 & 0.905 & 13.18 M \\
-               & \texttt{always}  & 86.30 & 0.639 & 3.24k \\
-512 MiB, 25\%  & \texttt{madvise} & 37.10 & 0.183 & 3.31 M \\
-               & \texttt{always}  & 95.41 & 0.153 & 7.37k \\
+128 MiB, 100\% & \texttt{madvise} & 37.86 & 0.178 & 3.32 M \\
+               & \texttt{always}  & 20.94 & 0.035 & 2.27k \\
+512 MiB, 100\% & \texttt{madvise} & 147.76 & 0.665 & 13.22 M \\
+               & \texttt{always}  & 84.61 & 0.182 & 3.02k \\
+512 MiB, 25\%  & \texttt{madvise} & 37.26 & 0.167 & 3.30 M \\
+               & \texttt{always}  & 86.56 & 0.039 & 3.08k \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Within the \texttt{madvise} baseline, switching from sequential
-to random access at 512 MiB and 25\% density increased hot time
-from 0.183 to 0.199 ms (8.3\%) with nearly unchanged dTLB
-misses. Increasing threads from one to four reduced hot time
-from 0.427 to 0.089 ms while the miss count remained near
-3.31 million. These comparisons help separate access-order
-and parallelism effects from page-size sensitivity.
+Within the \texttt{madvise} baseline, random access at 512 MiB
+and 25\% density increased hot time from 0.167 to 0.184 ms,
+while dTLB misses remained near 3.30 million. Increasing the
+thread count from one to four reduced hot time from 0.364 to
+0.068 ms, again with little change in the number of TLB misses.
+These results show that access order and parallelism also affect
+performance, independently of huge-page allocation.
 
 BFS benefited more than PageRank at both graph sizes
 (Table~\ref{tab:gapbs}). This difference indicates that the
@@ -385,7 +388,7 @@ interpreted as end-to-end speedups.
     width=.85\textwidth,
     height=2.5in,
     ymin=0,
-    ymax=32,
+    ymax=90,
     ylabel={Time reduction (\%)},
     symbolic x coords={
       Micro 128 dense,
@@ -403,9 +406,9 @@ interpreted as end-to-end speedups.
     enlarge x limits=.08
 ]
 \addplot coordinates {
-    (Micro 128 dense,16.0)
-    (Micro 512 dense,29.4)
-    (Micro 512 sparse,16.4)
+    (Micro 128 dense,80.6)
+    (Micro 512 dense,72.6)
+    (Micro 512 sparse,76.9)
     (BFS 18,9.7)
     (BFS 20,8.4)
     (PageRank 18,3.2)
