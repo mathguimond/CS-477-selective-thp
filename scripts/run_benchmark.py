@@ -20,8 +20,13 @@ root = Path(__file__).resolve().parents[1]
 env = os.environ.copy()
 env["OMP_NUM_THREADS"] = str(args.threads)
 
+# Google TCMalloc with Temeraire, built by scripts/build_tcmalloc.sh
+tcmalloc_lib = Path(os.environ.get("TCMALLOC_LIB", "~/deps/lib/libtcmalloc-google-0013495e.so")).expanduser()
+
 if args.allocator == "tcmalloc":
-    env["LD_PRELOAD"] = "libtcmalloc_minimal.so.4"
+    if not tcmalloc_lib.exists():
+        raise SystemExit(f"{tcmalloc_lib} not found: run scripts/build_tcmalloc.sh or set TCMALLOC_LIB")
+    env["LD_PRELOAD"] = str(tcmalloc_lib)
 else:
     env.pop("LD_PRELOAD", None)
 

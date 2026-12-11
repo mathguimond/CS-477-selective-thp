@@ -211,11 +211,13 @@ python3 scripts/run_benchmark.py --benchmark bfs \
     --graph-scale 18 --threads 2 --allocator tcmalloc
 ```
 
-TCMalloc requires:
+`tcmalloc` is Google TCMalloc with Temeraire (hugepage-aware), loaded with `LD_PRELOAD`. It has no releases, so `scripts/build_tcmalloc.sh` builds a pinned commit as a shared library (needs `git` and [bazelisk](https://github.com/bazelbuild/bazelisk)):
 
 ```bash
-sudo apt install libtcmalloc-minimal4
+scripts/build_tcmalloc.sh    # -> ~/deps/lib/libtcmalloc-google-0013495e.so
 ```
+
+Set `TCMALLOC_LIB` to use a library elsewhere.
 
 The allocator comparison is primarily intended for BFS and PageRank, since the microbenchmark allocates its main arena directly using `mmap()`.
 
