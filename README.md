@@ -124,12 +124,18 @@ If already cloned:
 git submodule update --init --recursive
 ```
 
-Apply our GAPBS modifications (2 MiB-aligned allocations):
+Apply our GAPBS modifications (2 MiB-aligned, tracked allocations and per-trial phase marks):
 
 ```bash
 cd third_party/gapbs
 git apply ../../patches/gapbs-alignment.patch
 cd ../..
+```
+
+If an older version of the patch is already applied, reset the submodule first:
+
+```bash
+git -C third_party/gapbs checkout -- . && rm -f third_party/gapbs/src/aligned_alloc.h
 ```
 
 Compile the benchmarks:
@@ -219,9 +225,9 @@ The allocator comparison is primarily intended for BFS and PageRank, since the m
 All three benchmarks are integrated with the fault handler through `include/monitor.h` and `src/common/monitor.c`.
 
 - The microbenchmark registers its arena before the first memory access.
-- BFS and PageRank register their final graph adjacency arrays before those arrays are populated.
-- For GAPBS, first-touch tracking occurs during graph construction, and pending promotions finish before algorithm timing begins.
-- All monitored regions are unregistered before their memory is freed.
+- BFS and PageRank track every array of at least 2 MiB that the timed kernels use: the final graph's index and neighbour arrays, PageRank's `scores` and `outgoing_contrib`, and BFS's `parent` array and frontier queue. Arrays used only while building the graph are not tracked.
+- Graph arrays are first touched during graph construction, per-trial arrays inside each trial. Trials do not wait for pending promotions: collapses continue in the background, as khugepaged's would.
+- All monitored regions are unregistered before their memory is freed; when GAPBS frees an array, queued collapses are dropped and only a running one is awaited.
 - GAPBS modifications are maintained in `patches/gapbs-alignment.patch`.
 - Hardware TLB-miss measurements should be performed on a machine with accessible performance counters.
 
