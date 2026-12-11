@@ -256,9 +256,13 @@ collapse work before the benchmark releases the memory.
 
 \subsection{Promotion Policy and Collapse Worker}
 
-The default threshold policy selects a region after 256 of its
-512 pages have been touched. Table~\ref{tab:policy-defaults}
-lists the policy defaults.
+The policy keeps a record for each 2 MiB region. It counts the
+pages touched and the longest run of consecutive touched pages.
+It can promote a region immediately, never promote it, or wait
+for a threshold. By default, a region is selected after 256 of
+its 512 pages have been touched. The run threshold is available
+but is not used by the default configuration.
+Table~\ref{tab:policy-defaults} lists the defaults.
 
 \begin{table}[H]
 \centering
@@ -282,6 +286,53 @@ Worker count & 1 (advisory) \\
 \end{tabular}
 \end{table}
 
+A mutex protects policy state shared by the fault handler and the
+collapse worker. When a region meets the threshold, the handler
+unregisters it and queues a collapse request. The worker calls
+\texttt{MADV\_COLLAPSE} without holding the handler lock. If the
+kernel rejects the request with a retryable error, the worker
+retries after a delay, up to the configured limit.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    width=.85\textwidth,
+    height=2.5in,
+    ymin=0,
+    ymax=90,
+    ylabel={Time reduction (\%)},
+    symbolic x coords={
+      Micro 128 dense,
+      Micro 512 dense,
+      Micro 512 sparse,
+      BFS 18,
+      BFS 20,
+      PageRank 18,
+      PageRank 20
+    },
+    xtick=data,
+    x tick label style={rotate=25,anchor=east,font=\small},
+    nodes near coords,
+    bar width=19pt,
+    enlarge x limits=.08
+]
+\addplot coordinates {
+    (Micro 128 dense,80.3)
+    (Micro 512 dense,72.6)
+    (Micro 512 sparse,76.6)
+    (BFS 18,9.7)
+    (BFS 20,8.4)
+    (PageRank 18,3.2)
+    (PageRank 20,3.2)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Reduction in benchmark hot-phase or graph trial time
+under THP \texttt{always} relative to \texttt{madvise}.}
+\label{fig:reductions}
+\end{figure*}
 
 \section{Experimental Evaluation}
 
@@ -389,46 +440,6 @@ Figure~\ref{fig:reductions} summarizes the reductions in the
 timed hot or algorithm phase; graph results should not be
 interpreted as end-to-end speedups.
 
-\begin{figure*}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-    ybar,
-    width=.85\textwidth,
-    height=2.5in,
-    ymin=0,
-    ymax=90,
-    ylabel={Time reduction (\%)},
-    symbolic x coords={
-      Micro 128 dense,
-      Micro 512 dense,
-      Micro 512 sparse,
-      BFS 18,
-      BFS 20,
-      PageRank 18,
-      PageRank 20
-    },
-    xtick=data,
-    x tick label style={rotate=25,anchor=east,font=\small},
-    nodes near coords,
-    bar width=19pt,
-    enlarge x limits=.08
-]
-\addplot coordinates {
-    (Micro 128 dense,80.3)
-    (Micro 512 dense,72.6)
-    (Micro 512 sparse,76.6)
-    (BFS 18,9.7)
-    (BFS 20,8.4)
-    (PageRank 18,3.2)
-    (PageRank 20,3.2)
-};
-\end{axis}
-\end{tikzpicture}
-\caption{Reduction in benchmark hot-phase or graph trial time
-under THP \texttt{always} relative to \texttt{madvise}.}
-\label{fig:reductions}
-\end{figure*}
 
 The \texttt{perf} counters cover the entire process, not only
 the timed benchmark phase. For GAPBS, they also include graph
@@ -443,37 +454,54 @@ selective policy.
 
 \subsection{Fault Handler Correctness}
 
-The fault-handler tests first check how the handler resolves missing
-pages. An untouched page reads as zero, and concurrent accesses by
-two threads to the same page do not count it as two resolved pages.
-The tests also cover the \texttt{never}, \texttt{always}, and
-threshold policy decisions, multiple regions, concurrent accesses
-to those regions, and rejection of regions attached out of address
-order. Separate policy tests check the density and contiguous-run
-thresholds, retry behavior, and concurrent threshold crossing.
+The fault-handler tests check that missing pages are initialized
+to zero and that two threads accessing the same page count as
+one resolved fault. They also test the three policy modes,
+multiple memory regions, concurrent faults, and invalid region
+order. Separate policy tests cover density and run thresholds,
+retry handling, invalid configurations, and concurrent decisions.
+In the eight-thread threshold test, only one thread requests
+promotion.
 
-These tests check the handler and its decisions, but a decision to
-promote does not establish that the kernel created a huge page. The
-fault-handler tests accept either a promoted or an abandoned state
-after a collapse attempt. The performance evaluation must therefore
-measure actual huge-page coverage separately.
+We also tested the full monitoring path on the course machine
+(Linux 6.8.0-90-generic). With full page access in a 64 MiB arena and a 25\% policy
+threshold, all 32 regions were promoted with no reported failures.
+The kernel reported 65,536 kB of \texttt{AnonHugePages} in
+\texttt{/proc/<pid>/smaps\_rollup}, matching the 32 promoted
+2 MiB regions. This confirms actual huge-page backing, rather
+than relying only on the policy's promotion count.
+
+For memory correctness, a separate test wrote different values
+to the first and last bytes of 128 pages in each of two regions.
+After promotion, all checked values were unchanged, and the same
+positions in untouched pages still read as zero. The test reported
+256 resolved faults and two successful promotions.
+
+We ran the fault-handler tests 50 times and the random-access
+microbenchmark 30 times with four threads. All runs completed
+with the expected results and without a timeout. AddressSanitizer
+and UndefinedBehaviorSanitizer reported no errors on the course
+machine. ThreadSanitizer reported no races in the four test suites
+on a personal VM running Linux 7.0.0-44-generic. It could not run
+on the course machine because its runtime failed with a memory
+mapping error, even for an empty program.
 
 \subsection{Assumptions and Limitations}
 
-Monitoring must start before the program stores useful data in a
-registered range. Before registration, the monitor calls
-\texttt{MADV\_DONTNEED}, which discards existing contents. The
-policy requires consecutive, 2 MiB-aligned regions and assumes
-4 KiB base pages. Because one handler thread processes missing-page
-faults, concurrent first accesses may add userspace handling
-overhead.
+Monitoring must start before the application writes to the range,
+since \texttt{MADV\_DONTNEED} discards existing contents. The
+policy requires consecutive 2 MiB-aligned regions and 4 KiB
+base pages. A single handler thread resolves page faults, which
+may limit performance when many application threads fault at
+once.
 
-The policy records the first access to each page but does not track
-later repetitive accesses to that page. A region that does not meet the
-promotion threshold stays registered, so each newly touched page
-still triggers a handler fault. This implementation also has no
-demotion path after promotion. These limits matter when interpreting
-the selective-policy results.
+The policy only records first touches, not repeated accesses.
+Regions below the threshold remain registered and continue to
+pay the cost of handling new faults. There is no demotion after
+promotion. Retry behavior is covered by policy tests, but we
+did not deliberately trigger a kernel collapse failure in the
+full monitoring path. The passing tests support correctness for
+the cases tested; they cannot rule out every possible race.
 
 \section{Conclusion and Team Contributions}
 
