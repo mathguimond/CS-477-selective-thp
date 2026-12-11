@@ -95,14 +95,16 @@ fail:
     }
 }
 
-int monitor_stop(monitor_t *monitor) {
+static int finish(monitor_t *monitor, int release) {
     if (monitor == NULL) { return 0; }
 
     int saved_errno = 0;
 
     for (size_t i = 0; i < monitor->count; i++) {
         void *addr = (void *)(uintptr_t)monitor->regions[i].base;
-        if (fault_handler_unregister(monitor->handler, addr, PROMO_REGION_SIZE) != 0 && saved_errno == 0) { saved_errno = errno;}
+        int result = release ? fault_handler_release(monitor->handler, addr, PROMO_REGION_SIZE)
+                             : fault_handler_unregister(monitor->handler, addr, PROMO_REGION_SIZE);
+        if (result != 0 && saved_errno == 0) { saved_errno = errno; }
     }
 
     size_t faults = fault_handler_count(monitor->handler);
@@ -127,3 +129,7 @@ int monitor_stop(monitor_t *monitor) {
 
     return 0;
 }
+
+int monitor_stop(monitor_t *monitor) { return finish(monitor, 0); }
+
+int monitor_release(monitor_t *monitor) { return finish(monitor, 1); }

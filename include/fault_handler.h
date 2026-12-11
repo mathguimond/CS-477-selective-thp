@@ -21,6 +21,10 @@ int fault_handler_register(fault_handler_t *handler, void *address, size_t lengt
 
 int fault_handler_unregister(fault_handler_t *handler, void *address, size_t length);
 
+// like unregister, for memory that is about to be freed: a queued collapse is
+// dropped instead of awaited (only one already running is waited for)
+int fault_handler_release(fault_handler_t *handler, void *address, size_t length);
+
 size_t fault_handler_count(fault_handler_t *handler);
 
 int fault_handler_stop(fault_handler_t *handler);
