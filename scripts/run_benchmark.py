@@ -43,6 +43,7 @@ HELPER_CPUS = 2
 CONFIGS = {
     "4k": {"thp": "never"},
     "always": {"thp": "always"},
+    "khugepaged": {"thp": "madvise", "policy": "khugepaged"},
 }
 
 # options that take comma-separated lists, per benchmark
@@ -193,7 +194,7 @@ def main():
     parser.add_argument("--policy", default="off", help="monitor policy for a single run")
     parser.add_argument("--out", type=Path, help="record a campaign into this directory")
     parser.add_argument("--config", action="append",
-                        help="campaign config, repeatable: 4k, always, policy:SPEC")
+                        help="campaign config, repeatable: 4k, always, khugepaged, policy:SPEC")
     parser.add_argument("--repeat", type=int, default=5, help="campaign repetitions")
     parser.add_argument("--warmup", type=int, default=1, help="warm-up runs per combination")
     parser.add_argument("--counters", choices=["both", "on", "off"], default="both")
