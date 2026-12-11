@@ -5,8 +5,10 @@
 #include <linux/userfaultfd.h>
 #include <poll.h>
 #include <pthread.h>
+#include <sched.h>
 #include <stdatomic.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <sys/eventfd.h>
@@ -281,6 +283,44 @@ static void *handle_faults(void *argument) {
 	return NULL;
 }
 
+// Pin a helper thread to the CPUs listed in SELECTIVE_THP_CPUS (e.g. "10-11"),
+// so it does not inherit the pinning of the benchmark thread that created it
+// and compete with it. Unset keeps the inherited affinity.
+static void place_thread(pthread_t thread) {
+	const char *list = getenv("SELECTIVE_THP_CPUS");
+	if (list == NULL || *list == '\0') {
+		return;
+	}
+	cpu_set_t set;
+	CPU_ZERO(&set);
+	for (const char *p = list; *p != '\0'; ) {
+		char *end;
+		long first = strtol(p, &end, 10);
+		if (end == p || first < 0) {
+			break;
+		}
+		long last = first;
+		if (*end == '-') {
+			const char *q = end + 1;
+			last = strtol(q, &end, 10);
+			if (end == q) {
+				break;
+			}
+		}
+		for (long cpu = first; cpu <= last && cpu < CPU_SETSIZE; cpu++) {
+			CPU_SET((int)cpu, &set);
+		}
+		if (*end != ',') {
+			break;
+		}
+		p = end + 1;
+	}
+	int error = CPU_COUNT(&set) > 0 ? pthread_setaffinity_np(thread, sizeof set, &set) : EINVAL;
+	if (error != 0) {
+		fprintf(stderr, "fault_handler: cannot pin to SELECTIVE_THP_CPUS=%s\n", list);
+	}
+}
+
 int fault_handler_start(fault_handler_t **output) {
 	if (output == NULL || *output != NULL) {
 		errno = EINVAL;
@@ -328,6 +368,7 @@ int fault_handler_start(fault_handler_t **output) {
 		errno = error;
 		goto fail_mutex;
 	}
+	place_thread(handler->thread);
 	*output = handler;
 	return 0;
 
@@ -419,6 +460,7 @@ int fault_handler_attach_policy(fault_handler_t *handler, promo_policy *policy,
 		errno = error;
 		return -1;
 	}
+	place_thread(handler->worker);
 	handler->worker_started = 1;
 	handler->ranges[handler->range_count++] = (struct fault_range) {
 		.address = (void *)(uintptr_t)region->base,
