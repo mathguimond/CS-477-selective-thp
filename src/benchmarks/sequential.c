@@ -1,5 +1,6 @@
 #include "arena.h"
 #include "monitor.h"
+#include "phase.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -139,17 +140,21 @@ int main(int argc, char *argv[]) {
 
 	struct timespec cold_start, cold_end, hot_start, hot_end;
 
+	phase_mark("setup");
+
 	// Measure cold time
 	clock_gettime(CLOCK_MONOTONIC, &cold_start);
 	pthread_barrier_wait(&barrier);
 	pthread_barrier_wait(&barrier);
 	clock_gettime(CLOCK_MONOTONIC, &cold_end);
+	phase_mark("cold");
 
 	// Measure hot time
 	clock_gettime(CLOCK_MONOTONIC, &hot_start);
 	pthread_barrier_wait(&barrier);
 	pthread_barrier_wait(&barrier);
 	clock_gettime(CLOCK_MONOTONIC, &hot_end);
+	phase_mark("hot");
 
 	size_t sum = 0;
 	for (size_t i=0; i<nb_thread; i++) {
