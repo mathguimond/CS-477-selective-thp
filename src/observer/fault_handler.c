@@ -529,7 +529,8 @@ int fault_handler_register(fault_handler_t *handler, void *address, size_t lengt
 	return 0;
 }
 
-int fault_handler_unregister(fault_handler_t *handler, void *address, size_t length) {
+static int unregister_or_release(fault_handler_t *handler, void *address, size_t length,
+	int drop_queued) {
 	if (handler == NULL) {
 		errno = EINVAL;
 		return -1;
@@ -551,10 +552,13 @@ int fault_handler_unregister(fault_handler_t *handler, void *address, size_t len
 	int result = unregister_range(handler, range);
 	int failure = errno;
 	if (result == 0) {
-		// keep the region mapped until all collapse work is complete
-		while (range->pending || range->collapsing) {
+		// keep the region mapped until its collapse work is complete; a release
+		// only waits for a running collapse, since a queued one could otherwise
+		// hit whatever is mapped at this address after the free
+		while (range->collapsing || (!drop_queued && range->pending)) {
 			pthread_cond_wait(&handler->condition, &handler->mutex);
 		}
+		range->pending = 0;
 		range->active = 0;
 	}
 	pthread_mutex_unlock(&handler->mutex);
@@ -563,6 +567,14 @@ int fault_handler_unregister(fault_handler_t *handler, void *address, size_t len
 		return -1;
 	}
 	return 0;
+}
+
+int fault_handler_unregister(fault_handler_t *handler, void *address, size_t length) {
+	return unregister_or_release(handler, address, length, 0);
+}
+
+int fault_handler_release(fault_handler_t *handler, void *address, size_t length) {
+	return unregister_or_release(handler, address, length, 1);
 }
 
 size_t fault_handler_count(fault_handler_t *handler) {
