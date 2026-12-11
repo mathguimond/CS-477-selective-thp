@@ -304,13 +304,17 @@ configuration was executed five times. We report means of the
 benchmark timings and use \texttt{perf stat} to collect
 \texttt{dTLB-load-misses} across each process run.
 Microbenchmark timings separate cold and hot phases; graph
-trial times exclude graph generation and construction.
+trial times exclude graph generation and construction. The
+\texttt{madvise} setting does not confirm that every mapping
+uses 4 KiB pages, since the actual page size was not verified
+for each run.
 
-The microbenchmark shows that THPs greatly reduce TLB misses,
+The microbenchmark shows that THP \texttt{always} greatly
+reduces measured TLB misses compared with \texttt{madvise},
 but access density affects the cost of initial allocation.
 At 512 MiB and full density, THP \texttt{always} reduced hot time
 by 72.6\% and cold time by 42.7\% relative to \texttt{madvise}.
-At 25\% density, hot time fell by 76.9\%, but cold time rose
+At 25\% density, hot time fell by 76.6\%, but cold time rose
 from 37.3 to 86.6 ms. Allocating a full huge page can therefore
 increase initialization cost when only part of the region is
 accessed. TLB misses fell by over 99.9\% in both cases
@@ -338,6 +342,11 @@ Workload & THP mode & Cold (ms) & Hot (ms) & dTLB misses \\
 \end{tabular}%
 }
 \end{table}
+
+Cold-start time also varied across runs. For the 512 MiB,
+25\% density case under \texttt{always}, the first run took
+98.70 ms, compared with 82.56--84.01 ms for the following four.
+Table~\ref{tab:microbenchmark} reports the mean of all five runs.
 
 Within the \texttt{madvise} baseline, random access at 512 MiB
 and 25\% density increased hot time from 0.167 to 0.184 ms,
@@ -406,9 +415,9 @@ interpreted as end-to-end speedups.
     enlarge x limits=.08
 ]
 \addplot coordinates {
-    (Micro 128 dense,80.6)
+    (Micro 128 dense,80.3)
     (Micro 512 dense,72.6)
-    (Micro 512 sparse,76.9)
+    (Micro 512 sparse,76.6)
     (BFS 18,9.7)
     (BFS 20,8.4)
     (PageRank 18,3.2)
@@ -421,12 +430,14 @@ under THP \texttt{always} relative to \texttt{madvise}.}
 \label{fig:reductions}
 \end{figure*}
 
-For GAPBS, \texttt{perf} also counts TLB events from graph
-generation, construction, and the Python launcher; therefore,
-the TLB counts do not isolate BFS or PageRank execution. We use
-them as whole-process indicators only. The current results
-establish workload sensitivity to THPs, not the performance or
-memory savings of the proposed selective policy.
+The \texttt{perf} counters cover the entire process, not only
+the timed benchmark phase. For GAPBS, they also include graph
+generation, construction, and the Python launcher. The TLB
+counts therefore cannot be attributed only to BFS or PageRank
+execution. RSS and actual huge-page coverage were not measured
+for every run. These results establish workload sensitivity to
+THP settings, not the performance or memory savings of our
+selective policy.
 
 \section{Correctness and Limitations}
 
