@@ -189,6 +189,19 @@ Use `--policy off` to run without monitoring.
 The handler tracks initial 4 KiB page faults and promotes selected 2 MiB regions using `MADV_COLLAPSE`. It reports fault counts, promotion decisions, successful promotions, failures, and collapse time.
 
 
+### Recorded Experiments
+
+With `--out DIR`, the runner runs a matrix and appends one JSON record per run to `DIR/runs.jsonl`: system settings, benchmark output, and per phase the time, page-walk counters, RSS and huge-page coverage. Options take comma-separated lists, and `--config` (repeatable) selects the system configuration: `4k` (THP `never`), `always`, or `policy:SPEC` (THP `never`, promotion by the policy only). The THP and khugepaged settings are applied through `scripts/system.py` (uses sudo) and restored afterwards.
+
+```bash
+python3 scripts/run_benchmark.py --benchmark micro --out results/t1 \
+    --config 4k --config always --config "policy:kind=threshold,density=50%" \
+    --memory-mib 128,512 --density 25,100 --repeat 5
+```
+
+Each repetition runs every combination in a new random order, after one warm-up run per combination. Hardware counters slow down fault handling in a VM, so each combination also runs twice per repetition: without counters (use these for times) and with counters (for page walks).
+
+
 ### Allocator Selection
 
 The runner supports two allocators:
