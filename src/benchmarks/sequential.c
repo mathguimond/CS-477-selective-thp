@@ -17,6 +17,49 @@ static inline size_t line_offset(size_t region, size_t page) {
 	return (size_t)((key * 2654435761u) >> 26) * 64;
 }
 
+static double elapsed_ms(struct timespec from, struct timespec to) {
+	return (to.tv_sec - from.tv_sec) * 1000.0 + (to.tv_nsec - from.tv_nsec) / 1000000.0;
+}
+
+// this process's huge-page memory, from /proc/self/smaps_rollup
+static long anon_huge_kb(void) {
+	FILE *file = fopen("/proc/self/smaps_rollup", "r");
+	char line[256];
+	long kb = -1;
+	while (file != NULL && fgets(line, sizeof line, file) != NULL) {
+		if (sscanf(line, "AnonHugePages: %ld kB", &kb) == 1) {
+			break;
+		}
+	}
+	if (file != NULL) {
+		fclose(file);
+	}
+	return kb;
+}
+
+// Wait until huge-page coverage has not changed for a second (at most a
+// minute), so the hot phase sees the promoted steady state. Returns the time
+// until the last change: how long promotion took after the cold phase.
+static double wait_for_promotion(void) {
+	struct timespec start, now, changed;
+	struct timespec poll = { .tv_sec = 0, .tv_nsec = 50 * 1000 * 1000 };
+	clock_gettime(CLOCK_MONOTONIC, &start);
+	changed = start;
+	long last = anon_huge_kb();
+	for (;;) {
+		nanosleep(&poll, NULL);
+		clock_gettime(CLOCK_MONOTONIC, &now);
+		long kb = anon_huge_kb();
+		if (kb != last) {
+			last = kb;
+			changed = now;
+		}
+		if (elapsed_ms(changed, now) >= 1000 || elapsed_ms(start, now) >= 60000) {
+			return elapsed_ms(start, changed);
+		}
+	}
+}
+
 typedef struct {
 	volatile char *memory;
 	size_t start_region;
@@ -148,6 +191,12 @@ int main(int argc, char *argv[]) {
 	pthread_barrier_wait(&barrier);
 	clock_gettime(CLOCK_MONOTONIC, &cold_end);
 	phase_mark("cold");
+
+	const char *wait = getenv("MICRO_WAIT_PROMOTION");
+	if (wait != NULL && strcmp(wait, "1") == 0) {
+		printf("Promotion time: %.3f ms\n", wait_for_promotion());
+		phase_mark("promote");
+	}
 
 	// Measure hot time
 	clock_gettime(CLOCK_MONOTONIC, &hot_start);

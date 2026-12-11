@@ -48,7 +48,7 @@ CONFIGS = {
 
 # options that take comma-separated lists, per benchmark
 AXES = {
-    "micro": ["threads", "reps", "memory_mib", "density", "hot_density", "pattern", "allocator"],
+    "micro": ["threads", "reps", "memory_mib", "density", "hot_density", "pattern", "wait", "allocator"],
     "bfs": ["threads", "reps", "graph_scale", "allocator"],
     "pagerank": ["threads", "reps", "graph_scale", "allocator"],
 }
@@ -75,6 +75,7 @@ def command(benchmark, params, gapbs_args):
 def base_env(params):
     env = os.environ.copy()
     env["OMP_NUM_THREADS"] = str(params["threads"])
+    env["MICRO_WAIT_PROMOTION"] = str(params.get("wait") or 0)
     if params["allocator"] == "tcmalloc":
         env["LD_PRELOAD"] = "libtcmalloc_minimal.so.4"
     else:
@@ -189,6 +190,7 @@ def main():
     parser.add_argument("--density", default="100", help="list")
     parser.add_argument("--hot-density", help="list; default: same as --density")
     parser.add_argument("--pattern", default="sequential", help="list: sequential, random")
+    parser.add_argument("--wait", default="0", help="list; micro: 1 waits for promotion before the hot phase")
     parser.add_argument("--allocator", default="glibc", help="list: glibc, tcmalloc")
     parser.add_argument("--gapbs-args", default="", help="extra GAPBS arguments, e.g. '-i 20 -t 0'")
     parser.add_argument("--policy", default="off", help="monitor policy for a single run")
