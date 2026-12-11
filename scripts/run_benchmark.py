@@ -38,6 +38,8 @@ import system  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 HELPER_CPUS = 2
+# Google TCMalloc with Temeraire, built by scripts/build_tcmalloc.sh
+TCMALLOC_LIB = Path(os.environ.get("TCMALLOC_LIB", "~/deps/lib/libtcmalloc-google-0013495e.so")).expanduser()
 
 # THP mode and monitor policy of each --config; "policy:SPEC" passes SPEC to the monitor
 CONFIGS = {
@@ -80,8 +82,12 @@ def base_env(params):
     env = os.environ.copy()
     env["OMP_NUM_THREADS"] = str(params["threads"])
     env["MICRO_WAIT_PROMOTION"] = str(params.get("wait") or 0)
+    if params["allocator"] not in ("glibc", "tcmalloc"):
+        raise SystemExit(f"unknown allocator {params['allocator']}: use glibc or tcmalloc")
     if params["allocator"] == "tcmalloc":
-        env["LD_PRELOAD"] = "libtcmalloc_minimal.so.4"
+        if not TCMALLOC_LIB.exists():
+            raise SystemExit(f"{TCMALLOC_LIB} not found: run scripts/build_tcmalloc.sh or set TCMALLOC_LIB")
+        env["LD_PRELOAD"] = str(TCMALLOC_LIB)
     else:
         env.pop("LD_PRELOAD", None)
     env.pop("SELECTIVE_THP_POLICY", None)
@@ -200,7 +206,8 @@ def main():
     parser.add_argument("--hot-density", help="list; default: same as --density")
     parser.add_argument("--pattern", default="sequential", help="list: sequential, random")
     parser.add_argument("--wait", default="0", help="list; micro: 1 waits for promotion before the hot phase")
-    parser.add_argument("--allocator", default="glibc", help="list: glibc, tcmalloc")
+    parser.add_argument("--allocator", default="glibc",
+                        help="list: glibc, tcmalloc (Google, Temeraire; $TCMALLOC_LIB)")
     parser.add_argument("--gapbs-args", default="", help="extra GAPBS arguments, e.g. '-i 20 -t 0'")
     parser.add_argument("--policy", default="off", help="monitor policy for a single run")
     parser.add_argument("--out", type=Path, help="record a campaign into this directory")
