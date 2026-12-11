@@ -347,10 +347,15 @@ examine how memory access characteristics affect TLB behavior
 and sensitivity to huge pages, both under controlled access
 patterns and in graph-processing applications.
 
-All measurements ran on the course machine (Linux
-6.8.0-90-generic; 16 GiB RAM) with two threads unless otherwise
-stated. We compared system THP modes \texttt{madvise} and
-\texttt{always}, with the custom promotion policy disabled. Each
+All measurements ran in a KVM virtual machine with 12 vCPUs of an
+Intel Xeon Platinum 8276L (Cascade Lake), 16 GiB of RAM in a single
+NUMA node, and Linux 6.8.0-90-generic. Each vCPU is pinned to its
+own host core, simultaneous multithreading is disabled, and the
+clock speed is fixed at 2.2 GHz.
+
+Unless otherwise stated, runs used two threads. We compared system
+THP modes \texttt{madvise} and \texttt{always}, with the custom
+promotion policy disabled. Each
 configuration was executed five times. We report means of the
 benchmark timings and use \texttt{perf stat} to collect
 \texttt{dTLB-load-misses} across each process run.
