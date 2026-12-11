@@ -1,9 +1,9 @@
 diff --git a/src/aligned_alloc.h b/src/aligned_alloc.h
 new file mode 100644
-index 0000000..5e5a092
+index 0000000..1a37cd8
 --- /dev/null
 +++ b/src/aligned_alloc.h
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,64 @@
 +#ifndef ALIGNED_ALLOC_H
 +#define ALIGNED_ALLOC_H
 +
@@ -60,46 +60,59 @@ index 0000000..5e5a092
 +    auto it = monitors.find(ptr);
 +
 +    if (it != monitors.end()) {
-+        if (monitor_stop(it->second) != 0) { std::perror("monitor_stop"); }
++        if (monitor_release(it->second) != 0) { std::perror("monitor_release"); }
 +        monitors.erase(it);
 +    }
 +
 +    std::free(ptr);
 +}
 +
-+inline void finish_graph_monitoring() {
-+    auto &monitors = active_monitors();
-+
-+    for (auto &entry : monitors) {
-+        if (monitor_stop(entry.second) != 0) { std::perror("monitor_stop"); }
-+    }
-+
-+    monitors.clear();
-+}
-+
 +#endif
 diff --git a/src/benchmark.h b/src/benchmark.h
-index 3a90301..99bd3b4 100644
+index 3a90301..ae14998 100644
 --- a/src/benchmark.h
 +++ b/src/benchmark.h
-@@ -13,6 +13,7 @@
+@@ -13,6 +13,8 @@
  
  #include "builder.h"
  #include "graph.h"
 +#include "aligned_alloc.h"
++#include "phase.h"
  #include "timer.h"
  #include "util.h"
  #include "writer.h"
-@@ -101,6 +102,7 @@ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
+@@ -100,13 +102,16 @@ template<typename GraphT_, typename GraphFunc, typename AnalysisFunc,
+ void BenchmarkKernel(const CLApp &cli, const GraphT_ &g,
                       GraphFunc kernel, AnalysisFunc stats,
                       VerifierFunc verify) {
++  phase_mark("build");
    g.PrintStats();
-+  finish_graph_monitoring();
    double total_seconds = 0;
    Timer trial_timer;
    for (int iter=0; iter < cli.num_trials(); iter++) {
++    phase_mark("between");
+     trial_timer.Start();
+     auto result = kernel(g);
+     trial_timer.Stop();
++    phase_mark("trial");
+     PrintTime("Trial Time", trial_timer.Seconds());
+     total_seconds += trial_timer.Seconds();
+     if (cli.do_analysis() && (iter == (cli.num_trials()-1)))
+diff --git a/src/bfs.cc b/src/bfs.cc
+index 4223811..b8dcc01 100644
+--- a/src/bfs.cc
++++ b/src/bfs.cc
+@@ -112,7 +112,7 @@ void BitmapToQueue(const Graph &g, const Bitmap &bm,
+ }
+ 
+ pvector<NodeID> InitParent(const Graph &g) {
+-  pvector<NodeID> parent(g.num_nodes());
++  pvector<NodeID> parent(g.num_nodes(), tracked);
+   #pragma omp parallel for
+   for (NodeID n=0; n < g.num_nodes(); n++)
+     parent[n] = g.out_degree(n) != 0 ? -g.out_degree(n) : -1;
 diff --git a/src/builder.h b/src/builder.h
-index 1430d64..f8b5e18 100644
+index 1430d64..8393bdd 100644
 --- a/src/builder.h
 +++ b/src/builder.h
 @@ -20,6 +20,8 @@
@@ -111,15 +124,26 @@ index 1430d64..f8b5e18 100644
  
  /*
  GAP Benchmark Suite
-@@ -157,7 +159,7 @@ class BuilderBase {
+@@ -157,8 +159,8 @@ class BuilderBase {
        diffs[n] = new_end - n_start;
      }
      pvector<SGOffset> sq_offsets = ParallelPrefixSum(diffs);
 -    *sq_neighs = new DestID_[sq_offsets[g.num_nodes()]];
+-    *sq_index = CSRGraph<NodeID_, DestID_>::GenIndex(sq_offsets, *sq_neighs);
 +    *sq_neighs = allocate_aligned<DestID_>(sq_offsets[g.num_nodes()], true);
-     *sq_index = CSRGraph<NodeID_, DestID_>::GenIndex(sq_offsets, *sq_neighs);
++    *sq_index = CSRGraph<NodeID_, DestID_>::GenIndex(sq_offsets, *sq_neighs, true);
      #pragma omp parallel for private(n_start)
      for (NodeID_ n=0; n < g.num_nodes(); n++) {
+       if (transpose)
+@@ -221,7 +223,7 @@ class BuilderBase {
+       *index = CSRGraph<NodeID_, DestID_>::GenIndex(offsets, *neighs);
+       if (invert) {       // create inv_neighs & inv_index for incoming edges
+         pvector<SGOffset> inoffsets = ParallelPrefixSum(indegrees);
+-        *inv_neighs = new DestID_[inoffsets[num_nodes_]];
++        *inv_neighs = allocate_aligned<DestID_>(inoffsets[num_nodes_]);
+         *inv_index = CSRGraph<NodeID_, DestID_>::GenIndex(inoffsets,
+                                                           *inv_neighs);
+         for (NodeID_ u = 0; u < num_nodes_; u++) {
 @@ -301,7 +303,7 @@ class BuilderBase {
                 DestID_** neighs) {
      pvector<NodeID_> degrees = CountDegrees(el, transpose);
@@ -129,8 +153,17 @@ index 1430d64..f8b5e18 100644
      *index = CSRGraph<NodeID_, DestID_>::GenIndex(offsets, *neighs);
      #pragma omp parallel for
      for (auto it = el.begin(); it < el.end(); it++) {
+@@ -388,7 +390,7 @@ class BuilderBase {
+       new_ids[degree_id_pairs[n].second] = n;
+     }
+     pvector<SGOffset> offsets = ParallelPrefixSum(degrees);
+-    DestID_* neighs = new DestID_[offsets[g.num_nodes()]];
++    DestID_* neighs = allocate_aligned<DestID_>(offsets[g.num_nodes()]);
+     DestID_** index = CSRGraph<NodeID_, DestID_>::GenIndex(offsets, neighs);
+     #pragma omp parallel for
+     for (NodeID_ u=0; u < g.num_nodes(); u++) {
 diff --git a/src/graph.h b/src/graph.h
-index 139fdc9..4a642dd 100644
+index 139fdc9..2367770 100644
 --- a/src/graph.h
 +++ b/src/graph.h
 @@ -10,6 +10,9 @@
@@ -143,18 +176,167 @@ index 139fdc9..4a642dd 100644
  #include "pvector.h"
  #include "util.h"
  
-@@ -120,12 +123,12 @@ class CSRGraph {
+@@ -118,14 +121,14 @@ class CSRGraph {
+ 
+   void ReleaseResources() {
      if (out_index_ != nullptr)
-       delete[] out_index_;
+-      delete[] out_index_;
++      release_aligned(out_index_);
      if (out_neighbors_ != nullptr)
 -      delete[] out_neighbors_;
 +      release_aligned(out_neighbors_);
      if (directed_) {
        if (in_index_ != nullptr)
-         delete[] in_index_;
+-        delete[] in_index_;
++        release_aligned(in_index_);
        if (in_neighbors_ != nullptr)
 -        delete[] in_neighbors_;
 +        release_aligned(in_neighbors_);
      }
    }
  
+@@ -239,9 +242,10 @@ class CSRGraph {
+     }
+   }
+ 
+-  static DestID_** GenIndex(const pvector<SGOffset> &offsets, DestID_* neighs) {
++  static DestID_** GenIndex(const pvector<SGOffset> &offsets, DestID_* neighs,
++                            bool track = false) {
+     NodeID_ length = offsets.size();
+-    DestID_** index = new DestID_*[length];
++    DestID_** index = allocate_aligned<DestID_*>(length, track);
+     #pragma omp parallel for
+     for (NodeID_ n=0; n < length; n++)
+       index[n] = neighs + offsets[n];
+diff --git a/src/pr.cc b/src/pr.cc
+index 7d99900..3488abf 100644
+--- a/src/pr.cc
++++ b/src/pr.cc
+@@ -35,8 +35,8 @@ pvector<ScoreT> PageRankPullGS(const Graph &g, int max_iters, double epsilon=0,
+                                bool logging_enabled = false) {
+   const ScoreT init_score = 1.0f / g.num_nodes();
+   const ScoreT base_score = (1.0f - kDamp) / g.num_nodes();
+-  pvector<ScoreT> scores(g.num_nodes(), init_score);
+-  pvector<ScoreT> outgoing_contrib(g.num_nodes());
++  pvector<ScoreT> scores(g.num_nodes(), init_score, tracked);
++  pvector<ScoreT> outgoing_contrib(g.num_nodes(), tracked);
+   #pragma omp parallel for
+   for (NodeID n=0; n < g.num_nodes(); n++)
+     outgoing_contrib[n] = init_score / g.out_degree(n);
+diff --git a/src/pvector.h b/src/pvector.h
+index 2cef617..23a4f70 100644
+--- a/src/pvector.h
++++ b/src/pvector.h
+@@ -6,6 +6,8 @@
+ 
+ #include <algorithm>
+ 
++#include "aligned_alloc.h"
++
+ 
+ /*
+ GAP Benchmark Suite
+@@ -19,6 +21,10 @@ Vector class with ability to not initialize or do initialization in parallel
+ */
+ 
+ 
++// tag for pvectors whose storage the selective THP monitor tracks
++struct tracked_t {};
++constexpr tracked_t tracked{};
++
+ template <typename T_>
+ class pvector {
+  public:
+@@ -36,6 +42,18 @@ class pvector {
+     fill(init_val);
+   }
+ 
++  // 2 MiB-aligned storage tracked by the monitor (trivial types only)
++  pvector(size_t num_elements, tracked_t) : aligned_(true) {
++    start_ = allocate_aligned<T_>(num_elements, true);
++    end_size_ = start_ + num_elements;
++    end_capacity_ = end_size_;
++  }
++
++  pvector(size_t num_elements, T_ init_val, tracked_t)
++      : pvector(num_elements, tracked) {
++    fill(init_val);
++  }
++
+   pvector(iterator copy_begin, iterator copy_end)
+       : pvector(copy_end - copy_begin) {
+     #pragma omp parallel for
+@@ -49,7 +67,7 @@ class pvector {
+   // prefer move because too much data to copy
+   pvector(pvector &&other)
+       : start_(other.start_), end_size_(other.end_size_),
+-        end_capacity_(other.end_capacity_) {
++        end_capacity_(other.end_capacity_), aligned_(other.aligned_) {
+     other.start_ = nullptr;
+     other.end_size_ = nullptr;
+     other.end_capacity_ = nullptr;
+@@ -62,6 +80,7 @@ class pvector {
+       start_ = other.start_;
+       end_size_ = other.end_size_;
+       end_capacity_ = other.end_capacity_;
++      aligned_ = other.aligned_;
+       other.start_ = nullptr;
+       other.end_size_ = nullptr;
+       other.end_capacity_ = nullptr;
+@@ -71,7 +90,10 @@ class pvector {
+ 
+   void ReleaseResources(){
+     if (start_ != nullptr) {
+-      delete[] start_;
++      if (aligned_)
++        release_aligned(start_);
++      else
++        delete[] start_;
+     }
+   }
+ 
+@@ -87,7 +109,8 @@ class pvector {
+       for (size_t i=0; i < size(); i++)
+         new_range[i] = start_[i];
+       end_size_ = new_range + size();
+-      delete[] start_;
++      ReleaseResources();
++      aligned_ = false;
+       start_ = new_range;
+       end_capacity_ = start_ + num_elements;
+     }
+@@ -166,6 +189,7 @@ class pvector {
+   T_* start_;
+   T_* end_size_;
+   T_* end_capacity_;
++  bool aligned_ = false;
+   static const size_t growth_factor = 2;
+ };
+ 
+diff --git a/src/sliding_queue.h b/src/sliding_queue.h
+index e08854a..81c4f92 100644
+--- a/src/sliding_queue.h
++++ b/src/sliding_queue.h
+@@ -7,6 +7,7 @@
+ #include <algorithm>
+ 
+ #include "platform_atomics.h"
++#include "aligned_alloc.h"
+ 
+ 
+ /*
+@@ -33,12 +34,12 @@ class SlidingQueue {
+ 
+  public:
+   explicit SlidingQueue(size_t shared_size) {
+-    shared = new T[shared_size];
++    shared = allocate_aligned<T>(shared_size, true);
+     reset();
+   }
+ 
+   ~SlidingQueue() {
+-    delete[] shared;
++    release_aligned(shared);
+   }
+ 
+   void push_back(T to_add) {
