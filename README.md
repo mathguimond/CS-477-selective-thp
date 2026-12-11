@@ -124,12 +124,18 @@ If already cloned:
 git submodule update --init --recursive
 ```
 
-Apply our GAPBS modifications (2 MiB-aligned allocations):
+Apply our GAPBS modifications (2 MiB-aligned, tracked allocations and per-trial phase marks):
 
 ```bash
 cd third_party/gapbs
 git apply ../../patches/gapbs-alignment.patch
 cd ../..
+```
+
+If an older version of the patch is already applied, reset the submodule first:
+
+```bash
+git -C third_party/gapbs checkout -- . && rm -f third_party/gapbs/src/aligned_alloc.h
 ```
 
 Compile the benchmarks:
@@ -154,6 +160,7 @@ Additional options:
 - `--hot-density`: Density during the hot phase (default: same as cold density; must not exceed it).
 - `--reps`: Number of hot-phase repetitions (default: 100).
 - `--pattern`: `sequential` or `random`.
+- `--wait 1`: wait until huge-page coverage is stable before the hot phase, and print the promotion time (sets `MICRO_WAIT_PROMOTION=1`).
 
 **BFS:**
 
@@ -186,12 +193,31 @@ python3 scripts/run_benchmark.py --benchmark bfs \
 
 Use `--policy off` to run without monitoring.
 
+`--policy khugepaged` is the khugepaged baseline instead: the monitored memory starts with 4 KiB pages (one page per 2 MiB region is touched first) and is marked `MADV_HUGEPAGE`, so khugepaged promotes it later. It needs THP `enabled=madvise`.
+
+`SELECTIVE_THP_CPUS` (e.g. `10-11`) pins the fault handler and collapse worker threads; otherwise they inherit the affinity of the thread that started monitoring.
+
 The handler tracks initial 4 KiB page faults and promotes selected 2 MiB regions using `MADV_COLLAPSE`. It reports fault counts, promotion decisions, successful promotions, failures, and collapse time.
 
 
 ### Recorded Experiments
 
-With `--out DIR`, the runner runs a matrix and appends one JSON record per run to `DIR/runs.jsonl`: system settings, benchmark output, and per phase the time, page-walk counters, RSS and huge-page coverage. Options take comma-separated lists, and `--config` (repeatable) selects the system configuration: `4k` (THP `never`), `always`, or `policy:SPEC` (THP `never`, promotion by the policy only). The THP and khugepaged settings are applied through `scripts/system.py` (uses sudo) and restored afterwards.
+With `--out DIR`, the runner runs a matrix and appends one JSON record per run to `DIR/runs.jsonl`: system settings, benchmark output, and per phase the time, page-walk counters, RSS and huge-page coverage. Options take comma-separated lists, and `--config` (repeatable) selects the system configuration:
+
+| Config | THP `enabled` | Huge pages come from |
+|---|---|---|
+| `4k` | `never` | nowhere |
+| `always` | `always` | the kernel, at fault time |
+| `khugepaged` | `madvise` | khugepaged, after 4 KiB first touches |
+| `policy:SPEC` | `never` | the selective policy only (`MADV_COLLAPSE` works under `never`) |
+
+The THP and khugepaged settings are applied through `scripts/system.py` (uses sudo) and restored afterwards. `--khugepaged` picks the khugepaged settings: `selftest` (default: 10 ms scan interval, as in the kernel's khugepaged selftests) or `default` (Linux defaults, 10 s). `system.py` can also be used directly:
+
+```bash
+python3 scripts/system.py show                       # current settings as JSON
+python3 scripts/system.py apply --thp madvise --khugepaged selftest
+python3 scripts/system.py compact                    # compact memory
+```
 
 ```bash
 python3 scripts/run_benchmark.py --benchmark micro --out results/t1 \
@@ -199,7 +225,9 @@ python3 scripts/run_benchmark.py --benchmark micro --out results/t1 \
     --memory-mib 128,512 --density 25,100 --repeat 5
 ```
 
-Each repetition runs every combination in a new random order, after one warm-up run per combination. Hardware counters slow down fault handling in a VM, so each combination also runs twice per repetition: without counters (use these for times) and with counters (for page walks).
+Each repetition runs every combination in a new random order, after one warm-up run per combination. Hardware counters slow down fault handling in a VM, so each combination also runs twice per repetition: without counters (use these for times) and with counters (for page walks); `--counters on|off` runs only one of the two. Benchmark threads are pinned to the first CPUs and the fault handler threads to the last two.
+
+Phases are recorded by `phase_mark()` (`include/phase.h`): the microbenchmark marks `setup`, `cold`, optionally `promote`, and `hot`; GAPBS marks `build` and, for each trial, `between` and `trial`. The recorder is controlled by environment variables, which the runner sets: `PHASE_LOG` (output file; unset disables it), `PHASE_COUNTERS=0` (no counters), and `PHASE_CPUS` (CPUs to count on). Counting on all CPUs needs `kernel.perf_event_paranoid <= 0`, which `system.py apply` sets.
 
 
 ### Allocator Selection
@@ -232,9 +260,9 @@ The allocator comparison is primarily intended for BFS and PageRank, since the m
 All three benchmarks are integrated with the fault handler through `include/monitor.h` and `src/common/monitor.c`.
 
 - The microbenchmark registers its arena before the first memory access.
-- BFS and PageRank register their final graph adjacency arrays before those arrays are populated.
-- For GAPBS, first-touch tracking occurs during graph construction, and pending promotions finish before algorithm timing begins.
-- All monitored regions are unregistered before their memory is freed.
+- BFS and PageRank track every array of at least 2 MiB that the timed kernels use: the final graph's index and neighbour arrays, PageRank's `scores` and `outgoing_contrib`, and BFS's `parent` array and frontier queue. Arrays used only while building the graph are not tracked.
+- Graph arrays are first touched during graph construction, per-trial arrays inside each trial. Trials do not wait for pending promotions: collapses continue in the background, as khugepaged's would.
+- All monitored regions are unregistered before their memory is freed; when GAPBS frees an array, queued collapses are dropped and only a running one is awaited.
 - GAPBS modifications are maintained in `patches/gapbs-alignment.patch`.
 - Hardware TLB-miss measurements should be performed on a machine with accessible performance counters.
 
