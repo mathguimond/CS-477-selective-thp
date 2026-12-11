@@ -57,6 +57,10 @@ AXES = {
 def parse_config(name):
     if name.startswith("policy:"):
         return {"thp": "never", "policy": name.split(":", 1)[1]}
+    if name.startswith("khugepaged:"):
+        # khugepaged:M = khugepaged with max_ptes_none M, i.e. it collapses
+        # regions with at least 512 - M pages present (the policy's density N)
+        return dict(CONFIGS["khugepaged"], max_ptes_none=int(name.split(":", 1)[1]))
     if name not in CONFIGS:
         raise SystemExit(f"unknown config {name}; use one of {sorted(CONFIGS)} or policy:SPEC")
     return CONFIGS[name]
@@ -134,7 +138,7 @@ def run_recorded(args, config_name, params, rep, warmup, counters):
     region_log.unlink(missing_ok=True)
     record = {
         "benchmark": args.benchmark, "config": config_name, "thp": config["thp"],
-        "policy": config.get("policy"), "params": params, "gapbs_args": args.gapbs_args,
+        "policy": config.get("policy"), "max_ptes_none": config.get("max_ptes_none"), "params": params, "gapbs_args": args.gapbs_args,
         "rep": rep, "warmup": warmup, "counters": counters, "time": start, "wall_s": wall,
         "cmd": cmd, "exit": exit_code, "stdout": stdout, "stderr": stderr[-4000:],
         "steal_fraction": (steal1 - steal0) / max(total1 - total0, 1),
@@ -159,10 +163,11 @@ def run_campaign(args, combos):
     applied = None
     def run(config, params, rep, warmup, counters):
         nonlocal applied
-        thp = parse_config(config)["thp"]
-        if applied != thp:
-            system.apply(thp, args.khugepaged)
-            applied = thp
+        parsed = parse_config(config)
+        setting = (parsed["thp"], parsed.get("max_ptes_none"))
+        if applied != setting:
+            system.apply(parsed["thp"], args.khugepaged, parsed.get("max_ptes_none"))
+            applied = setting
         run_recorded(args, config, params, rep, warmup, counters)
 
     counter_modes = {"both": [False, True], "on": [True], "off": [False]}[args.counters]
@@ -200,7 +205,7 @@ def main():
     parser.add_argument("--policy", default="off", help="monitor policy for a single run")
     parser.add_argument("--out", type=Path, help="record a campaign into this directory")
     parser.add_argument("--config", action="append",
-                        help="campaign config, repeatable: 4k, always, khugepaged, policy:SPEC")
+                        help="campaign config, repeatable: 4k, always, khugepaged, khugepaged:MAX_PTES_NONE, policy:SPEC")
     parser.add_argument("--repeat", type=int, default=5, help="campaign repetitions")
     parser.add_argument("--warmup", type=int, default=1, help="warm-up runs per combination")
     parser.add_argument("--counters", choices=["both", "on", "off"], default="both")
