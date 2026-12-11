@@ -9,13 +9,46 @@
 #include <sys/mman.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+#include <unistd.h>
 
 struct monitor {
     fault_handler_t *handler;
     promo_policy policy;
     promo_region *regions;
     size_t count;
+    uint64_t start_ns;
 };
+
+static uint64_t now_ns(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (uint64_t)t.tv_sec * 1000000000u + (uint64_t)t.tv_nsec;
+}
+
+// With SELECTIVE_THP_REGION_LOG set, append one JSON line per tracked range
+// when tracking ends: first-touched pages, longest run and final state of each
+// 2 MiB region (state values as in promo_state: 4 = promoted, 5 = abandoned).
+static void log_regions(const monitor_t *monitor) {
+    const char *path = getenv("SELECTIVE_THP_REGION_LOG");
+    if (path == NULL || *path == '\0') { return; }
+    FILE *file = fopen(path, "a");
+    if (file == NULL) { return; }
+    fprintf(file, "{\"pid\":%d,\"start_ns\":%" PRIu64 ",\"end_ns\":%" PRIu64 ",\"regions\":%zu",
+            (int)getpid(), monitor->start_ns, now_ns(), monitor->count);
+    const char *fields[] = { "touched", "max_run", "state" };
+    for (int f = 0; f < 3; f++) {
+        fprintf(file, ",\"%s\":[", fields[f]);
+        for (size_t i = 0; i < monitor->count; i++) {
+            const promo_region *r = &monitor->regions[i];
+            unsigned value = f == 0 ? r->touched : f == 1 ? r->max_run : (unsigned)r->state;
+            fprintf(file, "%s%u", i ? "," : "", value);
+        }
+        fputc(']', file);
+    }
+    fputs("}\n", file);
+    fclose(file);
+}
 
 int monitor_start(monitor_t **output, void *address, size_t length) {
     if (output == NULL || *output != NULL) {
@@ -56,6 +89,7 @@ int monitor_start(monitor_t **output, void *address, size_t length) {
 
     monitor_t *monitor = calloc(1, sizeof(*monitor));
     if (monitor == NULL) { return -1; }
+    monitor->start_ns = now_ns();
 
     result = promo_policy_init(&monitor->policy, &config);
     if (result != 0) {
@@ -122,6 +156,7 @@ static int finish(monitor_t *monitor, int release) {
     size_t faults = fault_handler_count(monitor->handler);
     if (fault_handler_stop(monitor->handler) != 0 && saved_errno == 0) {saved_errno = errno; }
 
+    log_regions(monitor);
     promo_stats stats = promo_policy_stats(&monitor->policy);
     fprintf(stderr,
             "Policy: faults=%zu, decisions=%" PRIu64

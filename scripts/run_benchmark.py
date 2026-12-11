@@ -107,11 +107,13 @@ def run_recorded(args, config_name, params, rep, warmup, counters):
     before = system.snapshot()
     phase_log = args.out / "phases.tmp.jsonl"
     phase_log.unlink(missing_ok=True)
+    region_log = args.out / "regions.tmp.jsonl"
+    region_log.unlink(missing_ok=True)
     helpers = f"{cpus - HELPER_CPUS}-{cpus - 1}"
     env = base_env(params)
     env.update(PHASE_LOG=str(phase_log), OMP_PROC_BIND="close", OMP_PLACES="cores",
                SELECTIVE_THP_CPUS=helpers, PHASE_COUNTERS="1" if counters else "0",
-               PHASE_CPUS=f"0-{threads - 1},{helpers}")
+               PHASE_CPUS=f"0-{threads - 1},{helpers}", SELECTIVE_THP_REGION_LOG=str(region_log))
     if "policy" in config:
         env["SELECTIVE_THP_POLICY"] = config["policy"]
     cmd = ["taskset", "-c", f"0-{threads - 1}"] + command(args.benchmark, params, args.gapbs_args)
@@ -128,13 +130,15 @@ def run_recorded(args, config_name, params, rep, warmup, counters):
 
     phases = [json.loads(line) for line in phase_log.read_text().splitlines()] if phase_log.exists() else []
     phase_log.unlink(missing_ok=True)
+    regions = [json.loads(line) for line in region_log.read_text().splitlines()] if region_log.exists() else []
+    region_log.unlink(missing_ok=True)
     record = {
         "benchmark": args.benchmark, "config": config_name, "thp": config["thp"],
         "policy": config.get("policy"), "params": params, "gapbs_args": args.gapbs_args,
         "rep": rep, "warmup": warmup, "counters": counters, "time": start, "wall_s": wall,
         "cmd": cmd, "exit": exit_code, "stdout": stdout, "stderr": stderr[-4000:],
         "steal_fraction": (steal1 - steal0) / max(total1 - total0, 1),
-        "system": before, "phases": phases,
+        "system": before, "phases": phases, "regions": regions,
     }
     with open(args.out / "runs.jsonl", "a") as f:
         f.write(json.dumps(record) + "\n")
