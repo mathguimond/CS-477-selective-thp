@@ -69,7 +69,11 @@ int monitor_start(monitor_t **output, void *address, size_t length) {
         // khugepaged baseline: 4 KiB pages first, promotion by khugepaged later.
         // Touching one page per region before MADV_HUGEPAGE keeps the first
         // fault from getting a huge page directly; later faults stay 4 KiB
-        // because the region already has a page table.
+        // because the region already has a page table. MADV_NOHUGEPAGE first:
+        // an allocator that reuses freed memory (TCMalloc) hands back ranges
+        // still marked MADV_HUGEPAGE, where the touch would fault in a whole
+        // huge page.
+        if (madvise(address, length, MADV_NOHUGEPAGE) != 0) { return -1; }
         if (madvise(address, length, MADV_DONTNEED) != 0) { return -1; }
         for (size_t offset = 0; offset < length; offset += PROMO_REGION_SIZE) {
             ((volatile char *)address)[offset] = 0;
