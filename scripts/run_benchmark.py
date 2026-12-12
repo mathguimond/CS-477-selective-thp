@@ -50,7 +50,7 @@ CONFIGS = {
 
 # options that take comma-separated lists, per benchmark
 AXES = {
-    "micro": ["threads", "reps", "memory_mib", "density", "hot_density", "pattern", "wait", "allocator"],
+    "micro": ["threads", "reps", "memory_mib", "density", "hot_density", "pattern", "mix", "wait", "allocator"],
     "bfs": ["threads", "reps", "graph_scale", "allocator"],
     "pagerank": ["threads", "reps", "graph_scale", "allocator"],
 }
@@ -72,7 +72,8 @@ def command(benchmark, params, gapbs_args):
     if benchmark == "micro":
         hot = params["hot_density"] if params["hot_density"] is not None else params["density"]
         return [str(ROOT / "bin/sequential"), str(params["memory_mib"]), str(params["reps"]),
-                str(params["density"]), str(params["threads"]), params["pattern"], str(hot)]
+                str(params["density"]), str(params["threads"]), params["pattern"], str(hot)] + \
+               ([params["mix"]] if params.get("mix") else [])
     executable = "pr" if benchmark == "pagerank" else "bfs"
     return ([str(ROOT / "third_party/gapbs" / executable), "-g", str(params["graph_scale"]),
              "-n", str(params["reps"])] + gapbs_args.split())
@@ -205,6 +206,8 @@ def main():
     parser.add_argument("--density", default="100", help="list")
     parser.add_argument("--hot-density", help="list; default: same as --density")
     parser.add_argument("--pattern", default="sequential", help="list: sequential, random")
+    parser.add_argument("--mix", help="list; micro: PERIOD:DENSE%%:SPARSE%%:all|dense|sparse, e.g. 8:100:12.5:dense "
+                        "(every PERIOD-th region dense, the hot phase reads the chosen regions)")
     parser.add_argument("--wait", default="0", help="list; micro: 1 waits for promotion before the hot phase")
     parser.add_argument("--allocator", default="glibc",
                         help="list: glibc, tcmalloc (Google, Temeraire; $TCMALLOC_LIB)")

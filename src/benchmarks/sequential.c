@@ -64,8 +64,8 @@ typedef struct {
 	volatile char *memory;
 	size_t start_region;
 	size_t end_region;
-	size_t page_to_touch;
-	size_t hot_pages;
+	const size_t *touch;	// pages first-touched in each region (cold phase)
+	const size_t *hot;	// pages read in each region per hot pass
 	size_t reps;
 	size_t sum;
 	pthread_barrier_t *barrier;
@@ -78,7 +78,7 @@ void *worker(void *arg) {
 	pthread_barrier_wait(w->barrier);
 
 	for (size_t region = w->start_region; region < w->end_region; region++) {
-		for (size_t p = 0; p < w->page_to_touch; p++) {
+		for (size_t p = 0; p < w->touch[region]; p++) {
 			w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096 + line_offset(region, w->page_order[p])] = 1;
 		}
 	}
@@ -89,7 +89,7 @@ void *worker(void *arg) {
 	size_t sum = 0;
 	for (size_t r=0; r< w->reps; r++) {
 		for (size_t region = w->start_region; region < w->end_region; region++) {
-			for (size_t p=0; p < w->hot_pages; p++) {
+			for (size_t p=0; p < w->hot[region]; p++) {
 				sum += w->memory[region*HUGE_PAGE_SIZE + w->page_order[p]*4096 + line_offset(region, w->page_order[p])];
 			}
 		}
@@ -131,8 +131,64 @@ int main(int argc, char *argv[]) {
 	}
 
 	size_t nb_region = arena.size / HUGE_PAGE_SIZE;
-	size_t page_to_touch = (HUGE_PAGE_SIZE/4096) * density / 100;
-	size_t hot_pages = (HUGE_PAGE_SIZE/4096) * hot_density / 100;
+	// Pages touched and read per region. By default every region gets the
+	// same density. A mix "PERIOD:DENSE%:SPARSE%:HOT" (argument 7) makes every
+	// PERIOD-th region dense and the others sparse, with HOT = all, dense or
+	// sparse choosing which regions the hot phase reads, e.g. 8:100:12.5:dense.
+	const size_t pages = HUGE_PAGE_SIZE/4096;
+	size_t *region_touch = malloc(nb_region * sizeof *region_touch);
+	size_t *region_hot = malloc(nb_region * sizeof *region_hot);
+	if (region_touch == NULL || region_hot == NULL) {
+		perror("malloc");
+		free(region_touch);
+		free(region_hot);
+		monitor_stop(monitor);
+		arena_destroy(&arena);
+		return 1;
+	}
+	const char *mix = (argc > 7 && strcmp(argv[7], "none") != 0) ? argv[7] : NULL;
+	if (mix == NULL) {
+		for (size_t r = 0; r < nb_region; r++) {
+			region_touch[r] = pages * density / 100;
+			region_hot[r] = pages * hot_density / 100;
+		}
+	} else {
+		size_t period = 0;
+		double dense_pct = -1, sparse_pct = -1;
+		char which[16] = "";
+		int end = 0;
+		// !(x >= 0 && x <= 100) also rejects NaN; a leading '-' would wrap PERIOD
+		if (mix[0] == '-' || sscanf(mix, "%zu:%lf:%lf:%15[a-z]%n", &period, &dense_pct, &sparse_pct, which, &end) != 4
+		    || mix[end] != '\0' || period == 0 || !(dense_pct >= 0 && dense_pct <= 100) || !(sparse_pct >= 0 && sparse_pct <= 100)
+		    || (strcmp(which, "all") != 0 && strcmp(which, "dense") != 0 && strcmp(which, "sparse") != 0)) {
+			fprintf(stderr, "Invalid mix '%s', want PERIOD:DENSE%%:SPARSE%%:all|dense|sparse\n", mix);
+			free(region_touch);
+			free(region_hot);
+			monitor_stop(monitor);
+			arena_destroy(&arena);
+			return 1;
+		}
+		size_t total_hot = 0;
+		for (size_t r = 0; r < nb_region; r++) {
+			int dense = (r % period == 0);
+			region_touch[r] = (size_t)(pages * (dense ? dense_pct : sparse_pct) / 100 + 0.5);
+			int is_hot = strcmp(which, "all") == 0 || (dense == (strcmp(which, "dense") == 0));
+			region_hot[r] = is_hot ? region_touch[r] : 0;
+			total_hot += region_hot[r];
+		}
+		if (total_hot == 0) {
+			fprintf(stderr, "Mix '%s' leaves nothing for the hot phase to read\n", mix);
+			free(region_touch);
+			free(region_hot);
+			monitor_stop(monitor);
+			arena_destroy(&arena);
+			return 1;
+		}
+		if ((nb_region / nb_thread) % period != 0 || nb_region % nb_thread != 0) {
+			fprintf(stderr, "Warning: %zu regions over %zu threads is not a multiple of period %zu; "
+			        "threads get different numbers of dense regions\n", nb_region, nb_thread, period);
+		}
+	}
 
 	size_t page_order[HUGE_PAGE_SIZE/4096];
 	for (size_t i=0; i<HUGE_PAGE_SIZE/4096; i++) {
@@ -167,8 +223,8 @@ int main(int argc, char *argv[]) {
 			.memory = arena.addr,
 			.start_region = i * nb_region / nb_thread,
 			.end_region = (i+1) * nb_region / nb_thread,
-			.page_to_touch = page_to_touch,
-			.hot_pages = hot_pages,
+			.touch = region_touch,
+			.hot = region_hot,
 			.reps = reps,
 			.sum = 0,
 			.barrier = &barrier,
@@ -226,6 +282,8 @@ int main(int argc, char *argv[]) {
 	}
 
 	arena_destroy(&arena);
+	free(region_touch);
+	free(region_hot);
 
 	return 0;
 }
