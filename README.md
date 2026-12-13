@@ -57,7 +57,7 @@ allocation-heavy workload under identical THP settings.
 - `src/common/` — Shared memory allocation utilities
 - `src/benchmarks/` — Benchmark implementations
 - `src/observer/` — Fault handler and promotion worker
-- `src/policy/` — Promotion policies (planned)
+- `src/policy/` — Promotion policies
 - `scripts/` — Experiment automation
 - `configs/` — Experiment configurations
 - `tests/` — Correctness and integration tests
