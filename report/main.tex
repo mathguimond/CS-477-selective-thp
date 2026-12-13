@@ -31,8 +31,8 @@
 \definecolor{cfgalways}{HTML}{257DE0}
 \definecolor{cfgpolicy}{HTML}{F47230}
 \definecolor{cfgkhuge}{HTML}{00B894}
-\definecolor{allocglibc}{HTML}{6A4CE2}
-\definecolor{alloctcm}{HTML}{F2A600}
+\definecolor{allocglibc}{HTML}{1F77B4}
+\definecolor{alloctcm}{HTML}{FF7F0E}
 \hypersetup{hidelinks}
 
 \setlength{\columnsep}{.33in}
@@ -826,8 +826,14 @@ Running in a virtual machine makes handled faults costlier because
 vCPU sleeps and wakes go through the host (keeping vCPUs busy cut
 the fault handler's cold phase by 27\%), and inflates huge-page gains
 because 4 KiB TLB misses walk both guest and host page tables. The
-host also backed a few guest huge pages with 4 KiB pages in some
-one- and two-thread runs.
+host also split some guest huge pages, which we could not prevent:
+the guest still maps a 2 MiB page, but the host backs it with
+4 KiB pages, so the TLB can only cache 4 KiB translations for it
+and misses walk page tables again. In the worst repeat of
+Table~\ref{tab:threads}'s microbenchmark row (2,500 hot passes),
+\texttt{always} spent 20\% of cycles walking page tables at four
+threads instead of under 0.1\%, and its speedup fell from 3.44
+to 2.58.
 
 \section{Conclusion and Team Contributions}
 
