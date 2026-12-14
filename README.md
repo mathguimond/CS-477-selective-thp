@@ -57,7 +57,7 @@ allocation-heavy workload under identical THP settings.
 - `src/common/` — Shared memory allocation utilities
 - `src/benchmarks/` — Benchmark implementations
 - `src/observer/` — Fault handler and promotion worker
-- `src/policy/` — Promotion policies (planned)
+- `src/policy/` — Promotion policies
 - `scripts/` — Experiment automation
 - `configs/` — Experiment configurations
 - `tests/` — Correctness and integration tests
@@ -254,7 +254,7 @@ python3 scripts/run_benchmark.py --benchmark bfs \
     --graph-scale 18 --threads 2 --allocator tcmalloc
 ```
 
-Google TCMalloc has no releases, so `scripts/build_tcmalloc.sh` builds a pinned commit as a shared library (needs `git` and [bazelisk](https://github.com/bazelbuild/bazelisk)):
+`tcmalloc` is Google TCMalloc with Temeraire (hugepage-aware), loaded with `LD_PRELOAD`. It has no releases, so `scripts/build_tcmalloc.sh` builds a pinned commit as a shared library (needs `git` and [bazelisk](https://github.com/bazelbuild/bazelisk)):
 
 ```bash
 scripts/build_tcmalloc.sh    # -> ~/deps/lib/libtcmalloc-google-0013495e.so

@@ -40,7 +40,7 @@
 \setlength{\parindent}{0pt}
 
 \title{Fault-Guided Selective Huge Pages}
-\author{Serhat Bozkurt \and Mathieu Guimond \and
+\author{Serhat Botan \and Mathieu Guimond \and
 Martin Sanchez Lopez \and Aurore Ruobing Zhang}
 \date{}
 
@@ -172,7 +172,13 @@ Kwon et al.\ introduced Ingens, which coordinates huge-page
 management using memory utilization (promoting a region once
 90\% of its base pages are populated), access frequency, and
 physical contiguity to improve performance while reducing memory
-waste~\cite{ingens}. Navarro et al.~\cite{navarro} reserve
+waste~\cite{ingens}. Ingens
+also tracks a per-region utilization record and promotes a region once
+its utilization passes a threshold, but it does so inside the kernel.
+Our policy keeps a similar record, built in user space from
+\texttt{userfaultfd} first-touch events and without kernel changes, at
+the price of a user-space fault for every tracked page.
+Navarro et al.~\cite{navarro} reserve
 contiguous memory at first fault and promote a reservation once
 all its base pages are populated; HawkEye~\cite{hawkeye} promotes
 regions by measured access coverage rather than by allocation.
@@ -296,8 +302,10 @@ must occur before the program stores useful data in the range.
 A dedicated thread waits for page-fault events. For each event, the
 handler aligns the fault address to a 4 KiB page and finds its
 2 MiB region. It supplies a zero-filled page with
-\texttt{UFFDIO\_COPY}. Only after the copy succeeds does it count
-the resolved fault and report the page to the policy.
+\texttt{UFFDIO\_COPY}, rather than mapping the shared zero page with
+\texttt{UFFDIO\_ZEROPAGE}, so that every touched page has its own
+backing memory for the later collapse. Only after the copy succeeds
+does it count the resolved fault and report the page to the policy.
 
 The policy can tell the handler to continue monitoring, promote the
 region, or stop monitoring it. For either final decision, the
@@ -310,13 +318,33 @@ in progress is awaited.
 
 \subsection{Promotion Policy and Collapse Worker}
 
-The policy keeps a record for each 2 MiB region. It counts the
-pages touched and the longest run of consecutive touched pages.
-It can promote a region immediately, never promote it, or wait
-for a threshold. By default, a region is selected after 256 of
-its 512 pages have been touched. The run threshold is available
-but is not used by the default configuration.
+For each 2~MiB region the policy keeps a 512-bit bitmap of
+first-touched 4~KiB pages. A page is recorded once, when its fault
+has been resolved. After each newly touched page the policy updates
+the touched count $n$ and the longest run $r$ of consecutive touched
+pages, then applies the configured rule: density ($n \ge N$), run
+($r \ge R$), or their conjunction or disjunction. The
+\texttt{always} and \texttt{never} policies decide on the first
+touch. The decision is made once per region. A region that is
+rejected, or denied by the promotion budget (a cap on the number of
+promoted regions, not on bytes), is unregistered and stays on 4~KiB
+pages. By default a region is promoted when $n \ge 256$ of its 512
+pages are touched; the run threshold is available but unused by the
+default configuration. We have not tuned this default.
 Table~\ref{tab:policy-defaults} lists the defaults.
+
+\paragraph{Cost of the threshold.}
+The threshold $N$ sets both costs of the policy. A region is promoted
+only after about $N$ of its pages have each taken a \texttt{userfaultfd}
+fault, so a dense region pays $N$ user-space faults (256 at the
+default) before collapse, where THP \texttt{always} pays one kernel
+fault. In exchange, with the density rule a promoted region has at most
+$512-N$ untouched pages (at most 1~MiB at the default), which the
+collapse fills with zeros. A region that never reaches $N$ is never
+promoted and keeps paying one fault per touched page until monitoring
+stops. With the default $N=256$ and a uniform access density, the
+100\% workloads are promoted after 256 touches, whereas the 25\%
+workload (about 128 touches per region) is never promoted.
 
 \begin{table}[H]
 \centering
@@ -340,12 +368,25 @@ Worker count & 1 (only 1 supported) \\
 \end{tabular}
 \end{table}
 
-The policy and the fault handler each protect their shared state
-with their own mutex. When a region meets the threshold, the handler
-unregisters it and queues a collapse request. The worker calls
-\texttt{MADV\_COLLAPSE} without holding the handler lock. If the
-kernel rejects the request with a retryable error, the worker
-retries after a delay, up to the configured limit.
+Two locks are involved: the policy has its own lock, taken inside
+every policy call, and the handler's mutex protects its range table
+and collapse queue. The handler calls the policy with its mutex held.
+When a region meets the threshold, the handler unregisters it and
+queues a collapse request. Unregistering first is required, because
+the kernel's collapse path does not accept holes in a
+\texttt{userfaultfd}-registered region and would fail with
+\texttt{EBUSY}. \texttt{MADV\_COLLAPSE} also ignores khugepaged's
+\texttt{max\_ptes\_none} limit, so the density threshold is the only
+check on how sparse a promoted region may be.
+
+A single worker thread issues one \texttt{MADV\_COLLAPSE} per
+2~MiB region and holds neither lock during the call. The errors
+\texttt{EAGAIN}, \texttt{ENOMEM} and \texttt{EBUSY} are treated as
+transient and retried after 5~ms, doubling after each failure up to
+200~ms, for at most three attempts in total. Any other error ends the
+attempts at once. A region whose collapse fails stays on 4~KiB pages
+and releases its budget slot; it is not monitored again, because it
+was already unregistered.
 
 \section{Experimental Evaluation}
 
@@ -796,13 +837,17 @@ the cold phase; more workers could reduce this backlog.
 
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
 \item \textbf{Signal.} First touches in GAPBS reflect
-initialization, not later access (Section~\ref{sec:tradeoff});
+initialization, not later access (Section~\ref{sec:tradeoff}), so a
+densely initialized but rarely used region is still promoted;
 TLB-miss guidance would need hardware sampling (PEBS), unavailable
 in our VM.
 \item \textbf{Fault cost.} Sub-threshold regions keep paying for
 every first touch, repeatedly allocated arrays pay each time (BFS's
 and PageRank's per-trial arrays), and promoted regions are never
-demoted. Since cost is paid once per region while gains come with
+demoted. Because
+the handler copies a real page on every first touch, reads included,
+monitored regions can use more memory than the kernel's shared zero
+page would give for read-only touches. Since cost is paid once per region while gains come with
 every access, short runs and short-lived arrays lose while long runs
 approach steady state (PageRank: 4\% slower than \texttt{always} per
 trial, 19\% over build and five trials).
