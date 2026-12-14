@@ -31,8 +31,8 @@
 \definecolor{cfgalways}{HTML}{257DE0}
 \definecolor{cfgpolicy}{HTML}{F47230}
 \definecolor{cfgkhuge}{HTML}{00B894}
-\definecolor{allocglibc}{HTML}{6A4CE2}
-\definecolor{alloctcm}{HTML}{F2A600}
+\definecolor{allocglibc}{HTML}{1F77B4}
+\definecolor{alloctcm}{HTML}{FF7F0E}
 \hypersetup{hidelinks}
 
 \setlength{\columnsep}{.33in}
@@ -480,108 +480,76 @@ Figure~\ref{fig:tradeoff} against 1.94 by first trial.
 
 We compare working-set size and thread count to find when huge
 pages help each workload. Figure~\ref{fig:sensitivity} shows how
-speedup changes as the working set grows. The measured times and
-page-walk values are listed in Table~\ref{tab:sensitivity} in
-Appendix~\ref{app:sensitivity-data}.
+speedup changes as the working set grows.
 
-The second-level TLB covers about 6 MiB with 4 KiB pages. The
+Each core's second-level TLB covers about 6 MiB with 4 KiB pages. The
 microbenchmark gains little at 4 MiB, but at 8 MiB page-walk
-activity rises to 75\% and \texttt{always} is 6.08 times faster.
-At 2 GiB, the speedup falls to 2.20 even though page walks remain
+activity rises to 74\% and \texttt{always} is 6.21 times faster.
+At 2 GiB, the speedup falls to 2.18 even though page walks remain
 frequent, likely because the data also exceeds the caches.
 Page-walk cycles can overlap other work, so their share is not
 the time huge pages save.
 
 The microbenchmark uses one thread for this working-set test:
 with more threads, each core accesses a smaller part of the arena.
-PageRank's threads instead read the same randomly accessed array.
-That array grows past the TLB's reach between scales 20 and 21;
-page-walk activity rises from 1\% to 61\%. BFS has at most 3\%
-page-walk activity and gains at most 5\% from huge pages. We use
-512 MiB for the microbenchmark and scale 22 for both graph
-workloads in the remaining experiments.
+PageRank's threads instead read the same randomly accessed array. That array grows past the TLB's reach
+between scales 20 and 21 (4 to 8 MiB); page-walk activity rises
+from 1\% to 61\%.
+BFS has at most 3\% page-walk activity and gains at most 5\% from
+huge pages, likely because its randomly accessed structure is only 512 KiB at scale 22. We use 512 MiB for
+the microbenchmark and scale 22 for both graph workloads in the
+remaining experiments: huge pages pay off for the microbenchmark
+and PageRank, while BFS shows promotion cost when they do not.
 
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}
+\begin{tikzpicture}[walk/.style={font=\tiny, inner sep=1.2pt}]
 \begin{groupplot}[
-    group style={group size=1 by 3, vertical sep=2.0cm},
-    width=0.9\columnwidth,
-    height=4.0cm,
-    xmin=0.6,
-    xmax=4.4,
-    ymin=0.8,
-    ymax=8.5,
-    ymode=log,
-    log basis y=2,
-    ytick={1,2,4,8},
-    ymajorgrids,
-    grid style={gray!25},
-    tick label style={font=\scriptsize},
-    label style={font=\small},
-    title style={font=\small},
-    ylabel={Speedup over 4 KiB}
+    group style={group size=2 by 1, horizontal sep=0.3cm, yticklabels at=edge left},
+    scale only axis, height=2.8cm,
+    ymode=log, log basis y=2, ymin=0.7, ymax=11, ytick={1,2,4,8},
+    yticklabels={1,2,4,8}, log ticks with fixed point,
+    axis x line*=bottom, axis y line*=left, axis line style={black!60, -}, major tick length=0pt,
+    tick label style={font=\scriptsize}, label style={font=\footnotesize},
+    title style={font=\footnotesize, yshift=-1ex},
+    every axis plot/.append style={cfgalways, thick, mark size=1.8pt},
 ]
-
-\nextgroupplot[
-    title={Microbenchmark},
-    xtick={1,2,3,4},
-    xticklabels={4,8,512,2048},
-    xlabel={Working set (MiB)}
-]
-\addplot[gray,dashed] coordinates {(0.6,1) (4.4,1)};
-\addplot[cfgalways,thick,mark=*] coordinates {
-    (1,1.16) (2,6.08) (3,3.40) (4,2.20)
-};
-\node[font=\scriptsize,anchor=south] at (axis cs:1,1.16) {0\%};
-\node[font=\scriptsize,anchor=north,yshift=-3pt]
-    at (axis cs:2,6.08) {75\%};
-\node[font=\scriptsize,anchor=south] at (axis cs:3,3.40) {86\%};
-\node[font=\scriptsize,anchor=south] at (axis cs:4,2.20) {82\%};
-
-\nextgroupplot[
-    title={PageRank},
-    xmax=3.4,
-    xtick={1,2,3},
-    xticklabels={20,21,22},
-    xlabel={Graph scale}
-]
-\addplot[gray,dashed] coordinates {(0.6,1) (3.4,1)};
-\addplot[cfgalways,thick,mark=*] coordinates {
-    (1,1.02) (2,1.26) (3,2.10)
-};
-\node[font=\scriptsize,anchor=south] at (axis cs:1,1.02) {1\%};
-\node[font=\scriptsize,anchor=south] at (axis cs:2,1.26) {61\%};
-\node[font=\scriptsize,anchor=south] at (axis cs:3,2.10) {78\%};
-
-\nextgroupplot[
-    title={BFS},
-    xmax=2.4,
-    xtick={1,2},
-    xticklabels={20,22},
-    xlabel={Graph scale}
-]
-\addplot[gray,dashed] coordinates {(0.6,1) (2.4,1)};
-\addplot[cfgalways,thick,mark=*] coordinates {
-    (1,1.04) (2,1.05)
-};
-\node[font=\scriptsize,anchor=south] at (axis cs:1,1.04) {2\%};
-\node[font=\scriptsize,anchor=south] at (axis cs:2,1.05) {3\%};
-
+\nextgroupplot[width=3.55cm, title={Microbenchmark, 1 thread}, xmode=log, log basis x=2,
+    xmin=1.6, xmax=2600, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
+    xlabel={Working set (MiB)}, ylabel={Speedup over 4 KiB}]
+\addplot[black!40, thin, dashed, mark=none, forget plot, domain=1.6:2600, samples=2] {1};
+\addplot[mark=*, mark size=1.4pt] coordinates {(2,1.14) (4,1.15) (8,6.21) (16,6.44) (32,5.82) (64,4.54) (128,3.70) (256,3.50) (512,3.40) (1024,3.29) (2048,2.18)};
+\node[walk, anchor=north, yshift=-1pt] at (axis cs:4,1.15) {0\%};
+\node[walk, anchor=east, xshift=-1pt] at (axis cs:8,6.21) {74\%};
+\node[walk, anchor=south west] at (axis cs:64,4.54) {79\%};
+\node[walk, anchor=south, yshift=1pt] at (axis cs:512,3.40) {86\%};
+\node[walk, anchor=north, yshift=-1pt] at (axis cs:2048,2.18) {82\%};
+\nextgroupplot[width=2.95cm, title={GAPBS, 8 threads}, xmin=19.7, xmax=23.4, xtick={20,21,22},
+    xlabel={Graph scale}]
+\addplot[black!40, thin, dashed, mark=none, forget plot, domain=19.7:22.15, samples=2] {1};
+\addplot[mark=*] coordinates {(20,1.02) (21,1.26) (22,2.10)};
+\addplot[mark=square*] coordinates {(20,1.04) (22,1.05)};
+\node[walk, anchor=south, yshift=1pt] at (axis cs:20,1.04) {1\%};
+\node[walk, anchor=south east] at (axis cs:21,1.26) {61\%};
+\node[walk, anchor=east, xshift=-2pt] at (axis cs:22,2.10) {78\%};
+\node[walk, anchor=north, yshift=-1pt] at (axis cs:20,1.0) {2\%};
+\node[walk, anchor=north, yshift=-1pt] at (axis cs:22,1.0) {3\%};
+\node[font=\scriptsize, anchor=south west, inner sep=1pt, text=cfgalways] at (axis cs:22.05,2.2) {PageRank};
+\node[font=\scriptsize, anchor=west, xshift=2pt, text=cfgalways] at (axis cs:22,1.05) {BFS};
 \end{groupplot}
 \end{tikzpicture}
 \caption{THP \texttt{always} speedup over 4 KiB pages by working
-set (log scale). Point labels show the share of cycles with a page
-walk in progress under 4 KiB pages. Micro uses one thread; GAPBS
-uses eight.}
+set (log speedup axis). Point labels show the share of cycles with
+a page walk in progress under 4 KiB pages.}
 \label{fig:sensitivity}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \caption{THP \texttt{always} speedup over 4 KiB pages by thread
-count at fixed working sets. Micro uses 250 hot passes for
-1--4 threads and 2,500 for eight.}
+count at fixed working sets. Micro: 250 hot passes, 2,500 at
+eight threads (longer runs suffered host splitting,
+Section~\ref{sec:limitations}).}
 \label{tab:threads}
 \small
 \begin{tabular}{@{}lrrrr@{}}
@@ -610,11 +578,10 @@ remaining experiments.
 \input{figures/tradeoff.tex}
 
 \caption{Speedup over 4 KiB pages versus huge-page memory with
-eight threads (medians of five microbenchmark runs and three GAPBS
-runs). The microbenchmark uses the hot phase after promotion;
-GAPBS uses trial time without waiting. Huge-page memory is measured
-after the hot phase or final trial, respectively. The speedup axis
-is logarithmic; markers may overlap.}
+eight threads. The microbenchmark uses the hot phase after promotion;
+GAPBS uses the median trial time, without waiting for promotion.
+Huge-page memory is measured after the hot phase or final trial,
+respectively. The speedup axis is logarithmic.}
 
 \label{fig:tradeoff}
 \end{figure*}
@@ -625,8 +592,9 @@ in order are promoted (PageRank's neighbour array), while hot sparse
 regions are skipped (the 25\% microbenchmark). In GAPBS, parallel
 initialization loops first-touch every graph and per-vertex array
 densely and in address order, so neither a density nor a run
-threshold can tell these arrays apart. Only BFS's frontier queue
-stays mostly untouched.
+threshold can tell these arrays apart.
+Only BFS's frontier queue has no initialization loop and stays
+mostly untouched.
 
 Once promoted, huge pages perform the same regardless of mechanism.
 At full density, all four promoting configurations ended with
@@ -634,16 +602,20 @@ At full density, all four promoting configurations ended with
 pages. At 25\% density, \texttt{always} and khugepaged promoted the
 whole arena, running 5.5 times faster while growing RSS from 130
 to 514 MiB. The fault handler and khugepaged-256 left these regions
-at 4 KiB, keeping RSS at 130 MiB but running at 4 KiB speed. In
-both uniform panels, a density threshold promotes all regions or
-none; sparse regions that remain hot can fall below the threshold.
+at 4 KiB, keeping RSS at 130 MiB but running at 4 KiB speed.
+In both uniform panels, a density threshold promotes all regions or
+none; hot sparse regions below the threshold are never promoted.
 
 The mixed-density panel shows the upper bound, where first-touch
 density predicts later use. Over 50,000 hot passes on only the dense
 regions, the fault handler and khugepaged-256 ran about 5.4 times
 faster than 4 KiB pages, like \texttt{always} and khugepaged, with
-64 vs.\ 512 MiB of huge pages and 122 vs.\ 514 MiB of RSS. These
-results need the hot phase to read only dense regions: reading every
+64 vs.\ 512 MiB of huge pages and 122 vs.\ 514 MiB of RSS.
+The fault handler also finished promotion sooner than
+khugepaged-256 (189 vs.\ 426 ms after the start). Its cold phase still took 189 vs.\ 18 ms
+with 4 KiB pages, because every first touch, sparse regions too, is
+handled in userspace.
+These results need the hot phase to read only dense regions: reading every
 touched page leaves sparse pages at 4 KiB and still needing page
 walks, cutting the fault handler to 1.69 times vs.\ 5.51 for
 \texttt{always}.
@@ -682,11 +654,14 @@ maps new ones, restarting khugepaged's scan.
 Each configuration pays for promotion at a different point
 (Table~\ref{tab:cost}).
 \texttt{always} has the shortest cold phase, but uses more memory
-on sparse regions (Section~\ref{sec:tradeoff}). khugepaged keeps
-cold time near the 4 KiB baseline (56--67 vs.\ 61 ms), but finishes
-promotion about 0.7 s later. The fault handler promotes during first
-touches, so PageRank's first trial runs at nearly its steady-state
-speed. Its cost is the faults themselves: the microbenchmark's cold
+on sparse regions (Section~\ref{sec:tradeoff}).
+Both khugepaged configurations keep cold time near the 4 KiB
+baseline (67 and 56 vs.\ 61 ms), but finish promotion about 0.7 s
+after the cold phase, leaving PageRank's first trial 23\% slower
+than its median (19\% for khugepaged-256). The fault handler
+promotes during first touches, so PageRank's first trial runs at
+nearly its steady-state speed.
+Its cost is the faults themselves: the microbenchmark's cold
 phase took 693 vs.\ 61 ms with 4 KiB pages, PageRank's build took
 10\% longer, and BFS trials took 53\% longer. At full density with
 eight threads, the fault handler and khugepaged-256 reached full
@@ -697,8 +672,9 @@ faster in the mixed-density microbenchmark (189 vs.\ 426 ms).
 \begin{table}[H]
 \centering
 \caption{Promotion costs with eight threads. Micro (512 MiB, full
-density): cold phase and promotion delay ($\le$50 ms means complete
-by the first check, 50 ms later). PageRank: build and first trial;
+density): cold phase and time after it until huge-page coverage
+stopped changing ($\le$50 means promotion had finished by the first
+check, 50 ms after the cold phase). PageRank: build and first trial;
 BFS: median trial.}
 \label{tab:cost}
 \small
@@ -720,15 +696,18 @@ fault handler  & 693 & $\le$50 & 6.84 & 1142 & 46.1 \\
 \end{table}
 
 Up-front cost is paid once per region, while gains accrue with later
-accesses. The eight-thread, 2,500-pass microbenchmark took
-809--859 ms with the fault handler, compared with 524 ms for 4 KiB
-pages and 149 ms for \texttt{always}. The fault handler needs about
-4,550--4,920 passes to break even with 4 KiB pages. In PageRank, it
-recovered its extra build time in the first trial, but the build
-and five trials still took 12.54 s, 19\% longer than
-\texttt{always} and 2.6\% longer than khugepaged. BFS never
-recovers the cost: its arrays live for one short trial, and huge pages
-improve trial time by at most 5\% (Section~\ref{sec:sensitivity}).
+accesses, so end-to-end speed depends on run length. End to end, the
+eight-thread, 2,500-pass microbenchmark took 809--859 ms with the
+fault handler, compared
+with 524 ms for 4 KiB pages and 149 ms for \texttt{always}. The fault handler needs about
+4,550--4,920 passes to break even with 4 KiB pages.
+In PageRank, it recovered its extra build time relative to 4 KiB
+pages in the first trial (1,142 vs.\ 2,122 ms), but the build and
+five trials still took 12.54 s, 19\%
+longer than \texttt{always} and 2.6\% longer than khugepaged.
+BFS never recovers the cost: its per-trial arrays live for one short
+trial, and huge pages improve trial time by at most 5\%
+(Section~\ref{sec:sensitivity}).
 By contrast, khugepaged has little cost in BFS because glibc keeps it from
 promoting most of the memory (Section~\ref{sec:allocators}).
 
@@ -850,9 +829,11 @@ handler requires consecutive 2 MiB-aligned regions and 4 KiB base
 pages. A single handler thread limits fault resolution beyond four
 application threads (Section~\ref{sec:cost}). Collapses are also
 serial: one worker takes about 1.5--2 ms per region, or 386 ms for
-the microbenchmark's 256 regions. At a 16-page threshold, promotion
-finished about 317 ms after the cold phase; more workers could
-reduce this backlog.
+the microbenchmark's 256 regions.
+At our threshold the slow cold phase hides this, but with faster
+first touches (a 16-page threshold, 111 ms cold phase), collapses
+waited behind the worker, so promotion finished about 317 ms after
+the cold phase; more workers could reduce this backlog.
 
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
 \item \textbf{Signal.} First touches in GAPBS reflect
@@ -890,8 +871,14 @@ Running in a virtual machine makes handled faults costlier because
 vCPU sleeps and wakes go through the host (keeping vCPUs busy cut
 the fault handler's cold phase by 27\%), and inflates huge-page gains
 because 4 KiB TLB misses walk both guest and host page tables. The
-host also backed a few guest huge pages with 4 KiB pages in some
-one- and two-thread runs.
+host also split some guest huge pages, which we could not prevent:
+the guest still maps a 2 MiB page, but the host backs it with
+4 KiB pages, so the TLB can only cache 4 KiB translations for it
+and misses walk page tables again. In the worst repeat of
+Table~\ref{tab:threads}'s microbenchmark row (2,500 hot passes),
+\texttt{always} spent 20\% of cycles walking page tables at four
+threads instead of under 0.1\%, and its speedup fell from 3.44
+to 2.58.
 
 \section{Conclusion and Team Contributions}
 
@@ -941,38 +928,6 @@ needing huge pages.
 \item Martin Sanchez Lopez: \todo{contribution}
 \item Aurore Ruobing Zhang: \todo{contribution}
 \end{itemize}
-
-\appendix
-\section{TLB Sensitivity Data}
-\label{app:sensitivity-data}
-
-
-\begin{table}[H]
-\centering
-\caption{THP \texttt{always} vs.\ 4 KiB pages as the working set
-grows. Microbenchmark: one thread, ns per hot access; GAPBS:
-8 threads, ms per trial. Walks: share of cycles with a page walk
-in progress, with 4 KiB pages. With \texttt{always}, walks took
-under 1\% of cycles in every row.}
-\label{tab:sensitivity}
-\small
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Benchmark & Working set & 4 KiB & always & Speedup & Walks (4 KiB) \\
-\midrule
-Micro    & 4 MiB    & 2.11 & 1.82 & 1.16 & 0\% \\
-         & 8 MiB    & 11.1 & 1.83 & 6.08 & 75\% \\
-         & 512 MiB  & 11.5 & 3.38 & 3.40 & 86\% \\
-         & 2 GiB    & 13.5 & 6.12 & 2.20 & 82\% \\
-PageRank & scale 20 & 228  & 223  & 1.02 & 1\% \\
-         & scale 21 & 629  & 501  & 1.26 & 61\% \\
-         & scale 22 & 2291 & 1091 & 2.10 & 78\% \\
-BFS      & scale 20 & 6.42 & 6.18 & 1.04 & 2\% \\
-         & scale 22 & 30.2 & 28.8 & 1.05 & 3\% \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{thebibliography}{9}
 \raggedright
