@@ -1,0 +1,113 @@
+[warmup] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.89 s
+[warmup] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.89 s
+[warmup] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.67 s
+[warmup] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.53 s
+[warmup] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[warmup] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.92 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.89 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.92 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.94 s
+[rep 0] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.90 s
+[rep 0] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.90 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.97 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.93 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.91 s
+[rep 0] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.63 s
+[rep 0] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.89 s
+[rep 0 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.57 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.96 s
+[rep 0 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.59 s
+[rep 0] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.54 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.94 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.87 s
+[rep 0] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.91 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.14 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.96 s
+[rep 1] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.87 s
+[rep 1 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.62 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.91 s
+[rep 1] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.54 s
+[rep 1] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.91 s
+[rep 1 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.59 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.91 s
+[rep 1] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.88 s
+[rep 1] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.53 s
+[rep 1] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.87 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.97 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.93 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.92 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.95 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.90 s
+[rep 2] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.87 s
+[rep 2] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.58 s
+[rep 2] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[rep 2] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.91 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.96 s
+[rep 2 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.62 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.93 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.95 s
+[rep 2 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 5.58 s
+[rep 2] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.54 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[rep 2] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.87 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.93 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 6.91 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.92 s
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.90 s
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.35 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.62 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.60 s
+[warmup] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.17 s
+[warmup] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.36 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.18 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.04 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.05 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.90 s
+[rep 0] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.16 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.08 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.17 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.42 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.70 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.35 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.61 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.06 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.60 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.58 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.84 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.15 s
+[rep 0] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.32 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.28 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.07 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.80 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.64 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.22 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.58 s
+[rep 1] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.32 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.62 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.23 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.39 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.60 s
+[rep 1] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.21 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.09 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.38 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.04 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.23 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.96 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.53 s
+[rep 2] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.20 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.62 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.71 s
+[rep 2] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.37 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.09 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.58 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.75 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.37 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 10.60 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.58 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.16 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.35 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 17.34 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'tcmalloc'} -> exit 0, 12.05 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.28 s
+T3 DONE

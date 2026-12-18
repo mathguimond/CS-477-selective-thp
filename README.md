@@ -20,10 +20,10 @@ accesses and `MADV_COLLAPSE` to request huge-page promotion.
 
 ### 1. Benchmarks and Application Analysis
 
-Implement three benchmarks with different memory access patterns:
-- Sequential memory access
-- Random memory access
-- Phase-changing memory access
+Three benchmarks:
+- A configurable microbenchmark (access pattern, density, working-set size)
+- Breadth-first search (BFS) from GAPBS
+- PageRank from GAPBS
 
 Analyze TLB behavior and sensitivity to huge pages.
 
@@ -37,10 +37,11 @@ Analyze TLB behavior and sensitivity to huge pages.
 
 ### 3. Performance Evaluation
 
-Compare four memory management approaches:
+Compare five memory management approaches:
 - THP disabled
 - Automatic THP allocation
 - Background promotion using khugepaged
+- khugepaged limited to dense regions (`max_ptes_none` = 256)
 - Custom fault-guided promotion policy
 
 Measure runtime, memory usage, THP coverage, TLB misses,
@@ -48,8 +49,8 @@ and promotion overhead.
 
 ### 4. Memory Allocator Comparison
 
-Compare glibc malloc and Google TCMalloc using an
-allocation-heavy workload under identical THP settings.
+Compare glibc malloc and Google TCMalloc (with Temeraire) on BFS and
+PageRank under identical THP settings.
 
 ## Repository Structure
 
@@ -210,6 +211,7 @@ With `--out DIR`, the runner runs a matrix and appends one JSON record per run t
 | `4k` | `never` | nowhere |
 | `always` | `always` | the kernel, at fault time |
 | `khugepaged` | `madvise` | khugepaged, after 4 KiB first touches |
+| `khugepaged:M` | `madvise` | khugepaged with `max_ptes_none` M (the report's khugepaged-256 is `khugepaged:256`) |
 | `policy:SPEC` | `never` | the fault handler only, with promotion policy SPEC (`MADV_COLLAPSE` works under `never`) |
 
 The THP and khugepaged settings are applied through `scripts/system.py` (uses sudo) and restored afterwards. `--khugepaged` picks the khugepaged settings: `selftest` (default: 10 ms scan interval, as in the kernel's khugepaged selftests) or `default` (Linux defaults, 10 s). `system.py` can also be used directly:
@@ -230,7 +232,7 @@ Each repetition runs every combination in a new random order, after one warm-up 
 
 Phases are recorded by `phase_mark()` (`include/phase.h`): the microbenchmark marks `setup`, `cold`, optionally `promote`, and `hot`; GAPBS marks `build` and, for each trial, `between` and `trial`. The recorder is controlled by environment variables, which the runner sets: `PHASE_LOG` (output file; unset disables it), `PHASE_COUNTERS=0` (no counters), and `PHASE_CPUS` (CPUs to count on). Counting on all CPUs needs `kernel.perf_event_paranoid <= 0`, which `system.py apply` sets.
 
-**Analysis and figures.** `scripts/analyze.py` summarizes one or more result directories into one row per combination, excluding warm-ups: medians of the runs without counters for times (`runtime` is ns per hot access for the microbenchmark and the median trial in ms for GAPBS), and the page-walk share from the runs with counters. `scripts/figures.py` turns a summary into the report's figures: `tradeoff.tex` (Figure 2, speedup vs. huge-page memory, with a mixed-density panel when the summary has `--mix` runs) and, with `--allocators`, `allocators.tex` (Figure 3, BFS with glibc vs. TCMalloc).
+**Analysis and figures.** `scripts/analyze.py` summarizes one or more result directories into one row per combination, excluding warm-ups: medians of the runs without counters for times (`runtime` is ns per hot access for the microbenchmark and the median trial in ms for GAPBS), and the page-walk share from the runs with counters. `scripts/figures.py` turns a summary into the report's figures: `tradeoff.tex` (Figure 3, speedup vs. huge-page memory, with a mixed-density panel when the summary has `--mix` runs) and, with `--allocators`, `allocators.tex` (Figure 4, BFS with glibc vs. TCMalloc). The PageRank star in Figure 3 (fault handler on the outgoing-contributions array only) was added to `tradeoff.tex` by hand; regenerating the figure drops it.
 
 ```bash
 python3 scripts/analyze.py results/t1 results/t2 --csv summary.csv
@@ -276,7 +278,7 @@ All three benchmarks are integrated with the fault handler through `include/moni
 - GAPBS modifications are maintained in `patches/gapbs-alignment.patch`.
 - Hardware TLB-miss measurements should be performed on a machine with accessible performance counters.
 
-The three benchmarks have passed initial correctness tests with monitoring enabled and disabled. Full performance evaluation is still pending.
+The three benchmarks have passed correctness tests with monitoring enabled and disabled. The performance evaluation is in the report (`report/main.tex`).
 
 
 ## Promotion Policy
@@ -379,8 +381,8 @@ need a second look. A version other than 7.1 only produces a warning.
  
 ### Tests
  
-`make test`, `make test-asan` and `make test-tsan` run
-`tests/test_policy.c`, which covers:
+`make test`, `make test-asan` and `make test-tsan` build and run every
+`tests/test_*.c`. `tests/test_policy.c` covers:
  
 - Run-length tracking across bitmap word boundaries, density and run
   thresholds, and the `and`/`or` combinations.
@@ -393,8 +395,11 @@ need a second look. A version other than 7.1 only produces a warning.
 - A thread race: eight threads cross the threshold together and exactly
   one receives `PROMO_NOW`.
 - The config parser, including malformed specs.
-These test the policy logic only. Tests against a real `userfaultfd`
-and `MADV_COLLAPSE` need the observer and are not written yet.
+`tests/test_fault_handler.c` and `tests/test_mem_integrity.c` test the
+fault handler against a real `userfaultfd` and `MADV_COLLAPSE`
+(zero-filled pages, concurrent faults on one page, the policy modes,
+multiple regions, data kept intact after collapse; report Section 4.1), and
+`tests/test_arena.c` tests the arena.
  
 ### Limitations
  

@@ -3,7 +3,7 @@
 
   figures.py SUMMARY.csv --out report/figures
 
-Writes tradeoff.tex: speedup over 4 KiB pages vs. huge-page memory, one panel
+Writes tradeoff.tex: speedup over THP off (4 KiB pages) vs. huge-page memory, one panel
 per case (pgfplots groupplot; needs \\usepgfplotslibrary{groupplots} and the
 cfg* colors defined in main.tex).
 """
@@ -13,10 +13,10 @@ import math
 from pathlib import Path
 
 POLICY = "policy:kind=threshold,density=50%"
-# config -> (legend label, pgfplots marker style); 4 KiB is the gray baseline,
+# config -> (legend label, pgfplots marker style); THP off is the gray baseline,
 # both khugepaged variants share a hue and differ by fill
 STYLES = {
-    "4k": ("4 KiB", "mark=square*, color=cfgbase"),
+    "4k": ("THP off", "mark=square*, color=cfgbase"),
     "always": ("always", "mark=*, color=cfgalways"),
     "khugepaged": ("khugepaged", "mark=triangle*, color=cfgkhuge"),
     "khugepaged:256": ("khugepaged-256", "mark=triangle, color=cfgkhuge, mark options={line width=1pt}"),
@@ -62,7 +62,7 @@ def spread(points, near_x=40, near_y=0.35, step=26, ymap=lambda y: y):
 
 
 def tradeoff(rows, yscale="log", offset=False):
-    """all panels share the y-axis (4 KiB at 1 everywhere) and the x-axis"""
+    """all panels share the y-axis (THP off at 1 everywhere) and the x-axis"""
     panels = [(title, [r for r in rows if select(r)]) for title, select in PANELS]
     panels = [(title, chosen) for title, chosen in panels if chosen]
     if yscale == "log":
@@ -90,7 +90,7 @@ def tradeoff(rows, yscale="log", offset=False):
     for index, (title, chosen) in enumerate(panels):
         options = [f"title={{{title}}}"]
         if index == 0:
-            options += ["ylabel={Speedup over 4 KiB}",
+            options += ["ylabel={Speedup over THP off}",
                         "legend to name=tradeofflegend"]
         out.append(f"\\nextgroupplot[{', '.join(options)}]")
         out.append(r"\addplot[black!40, dashed, forget plot, domain=-40:600, samples=2] {1};")

@@ -1,0 +1,67 @@
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.59 s
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.07 s
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.13 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.33 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.96 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.74 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.69 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.11 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.96 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.34 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.97 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.09 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.55 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.28 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.71 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.58 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.57 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.33 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.59 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.90 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.54 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.03 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.55 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.96 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.34 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.33 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.97 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.57 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.06 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.55 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.61 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.56 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.73 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.70 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.59 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.33 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.57 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.10 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 6.03 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 20, 'allocator': 'glibc'} -> exit 0, 2.33 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.99 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 21, 'allocator': 'glibc'} -> exit 0, 4.96 s
+[warmup] 4k {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 129.48 s
+[warmup] 4k {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 68.02 s
+[warmup] 4k {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 34.34 s
+[warmup] always {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 77.84 s
+[warmup] always {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 39.15 s
+[warmup] always {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 20.16 s
+[rep 0] 4k {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 34.52 s
+[rep 0] always {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 39.13 s
+[rep 0] 4k {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 68.14 s
+[rep 0] always {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 20.14 s
+[rep 0] 4k {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 128.65 s
+[rep 0] always {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 78.20 s
+[rep 1] always {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 77.95 s
+[rep 1] always {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 39.09 s
+[rep 1] 4k {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 34.25 s
+[rep 1] always {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 20.18 s
+[rep 1] 4k {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 66.33 s
+[rep 1] 4k {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 127.05 s
+[rep 2] 4k {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 67.68 s
+[rep 2] 4k {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 34.47 s
+[rep 2] 4k {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 130.40 s
+[rep 2] always {'threads': 1, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 78.29 s
+[rep 2] always {'threads': 4, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 20.17 s
+[rep 2] always {'threads': 2, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 39.06 s
+PR5 DONE

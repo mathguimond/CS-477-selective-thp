@@ -1,0 +1,88 @@
+[warmup] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.60 s
+[warmup] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.17 s
+[warmup] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.13 s
+[warmup] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.58 s
+[warmup] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[warmup] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.87 s
+[warmup] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.46 s
+[warmup] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.23 s
+[rep 0] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.24 s
+[rep 0] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.18 s
+[rep 0] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.50 s
+[rep 0 +counters] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.81 s
+[rep 0 +counters] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.50 s
+[rep 0 +counters] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.15 s
+[rep 0] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.12 s
+[rep 0] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.14 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.55 s
+[rep 0 +counters] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.20 s
+[rep 0 +counters] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 0] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.55 s
+[rep 0 +counters] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.17 s
+[rep 0] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.41 s
+[rep 0] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.71 s
+[rep 0 +counters] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.39 s
+[rep 1 +counters] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.73 s
+[rep 1] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.17 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.56 s
+[rep 1 +counters] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.39 s
+[rep 1] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.12 s
+[rep 1] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.70 s
+[rep 1 +counters] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.13 s
+[rep 1 +counters] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.36 s
+[rep 1] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.13 s
+[rep 1] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.55 s
+[rep 1] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.42 s
+[rep 1 +counters] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.17 s
+[rep 1 +counters] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.14 s
+[rep 1] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.16 s
+[rep 1] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.34 s
+[rep 1 +counters] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.16 s
+[rep 2 +counters] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.35 s
+[rep 2] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 2] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.57 s
+[rep 2] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.15 s
+[rep 2] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.69 s
+[rep 2 +counters] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.16 s
+[rep 2 +counters] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 2 +counters] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.15 s
+[rep 2 +counters] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.76 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.55 s
+[rep 2] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.12 s
+[rep 2] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.35 s
+[rep 2] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.11 s
+[rep 2 +counters] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.15 s
+[rep 2] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.16 s
+[rep 2 +counters] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.36 s
+[rep 3] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.55 s
+[rep 3] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 3 +counters] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.16 s
+[rep 3 +counters] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.40 s
+[rep 3] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.14 s
+[rep 3] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.16 s
+[rep 3] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.36 s
+[rep 3 +counters] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 3] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.15 s
+[rep 3] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.67 s
+[rep 3 +counters] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.56 s
+[rep 3 +counters] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.71 s
+[rep 3 +counters] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.14 s
+[rep 3 +counters] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 3] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 3 +counters] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.16 s
+[rep 4] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 4 +counters] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.56 s
+[rep 4] 4k {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.54 s
+[rep 4] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.15 s
+[rep 4] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.15 s
+[rep 4 +counters] 4k {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.21 s
+[rep 4] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.14 s
+[rep 4] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.35 s
+[rep 4 +counters] 4k {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 2.13 s
+[rep 4 +counters] always {'threads': 8, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.16 s
+[rep 4] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.68 s
+[rep 4] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 4 +counters] always {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 4 +counters] always {'threads': 2, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.65 s
+[rep 4 +counters] 4k {'threads': 1, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 4.14 s
+[rep 4 +counters] always {'threads': 4, 'reps': 2500, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 0, 'allocator': 'glibc'} -> exit 0, 0.34 s

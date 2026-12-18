@@ -61,7 +61,7 @@ selective promotion. Our approach uses Linux's \texttt{userfaultfd}
 interface to observe first accesses and \texttt{MADV\_COLLAPSE} to
 request promotion. We study the trade-off using a configurable
 microbenchmark, BFS, and PageRank, comparing our fault handler with
-4 KiB pages, THP \texttt{always}, and khugepaged (also configured
+THP off (4 KiB pages only), THP \texttt{always}, and khugepaged (also configured
 to apply the same density rule), with glibc and TCMalloc.
 First-touch density identifies regions that will
 be used, not regions whose use is sensitive to the TLB: GAPBS
@@ -75,7 +75,7 @@ On PageRank, it reached
 96\% of \texttt{always}'s steady-state speed, yet was 19\% slower
 end to end over the graph build and five trials. Separately, khugepaged
 depends on unrelated memory-map activity: with glibc, BFS's
-per-trial allocations kept restarting its scan.
+per-trial allocations kept restarting its scan, slowing promotion.
 \end{abstract}
 
 \section{Introduction}
@@ -448,7 +448,7 @@ select regions with at least 256 of 512 pages present.}
 \toprule
 Configuration & THP mode & Huge pages come from \\
 \midrule
-4 KiB          & \texttt{never}   & nowhere \\
+THP off        & \texttt{never}   & nowhere \\
 always         & \texttt{always}  & the kernel, at first fault \\
 khugepaged     & \texttt{madvise} & khugepaged, any used region \\
 khugepaged-256 & \texttt{madvise} & khugepaged, dense regions \\
@@ -470,7 +470,7 @@ khugepaged thread.
 
 Per phase, we record time, RSS, and huge-page memory, and in
 separate runs the share of cycles with a page walk in progress.
-With 4 KiB pages, PageRank's trials slowed down within each run for
+With THP off, PageRank's trials slowed down within each run for
 an unknown reason while trials with \texttt{always} and the fault handler
 stayed flat; reporting medians gives a 2.18 times speedup in
 Figure~\ref{fig:tradeoff} against 1.94 by first trial.
@@ -516,7 +516,7 @@ and PageRank, while BFS shows promotion cost when they do not.
 ]
 \nextgroupplot[width=3.55cm, title={Microbenchmark, 1 thread}, xmode=log, log basis x=2,
     xmin=1.6, xmax=2600, xtick={2,8,32,128,512,2048}, xticklabels={2,8,32,128,512,2048},
-    xlabel={Working set (MiB)}, ylabel={Speedup over 4 KiB}]
+    xlabel={Working set (MiB)}, ylabel={Speedup over THP off}]
 \addplot[black!40, thin, dashed, mark=none, forget plot, domain=1.6:2600, samples=2] {1};
 \addplot[mark=*, mark size=1.4pt] coordinates {(2,1.14) (4,1.15) (8,6.21) (16,6.44) (32,5.82) (64,4.54) (128,3.70) (256,3.50) (512,3.40) (1024,3.29) (2048,2.18)};
 \node[walk, anchor=north, yshift=-1pt] at (axis cs:4,1.15) {0\%};
@@ -538,15 +538,15 @@ and PageRank, while BFS shows promotion cost when they do not.
 \node[font=\scriptsize, anchor=west, xshift=2pt, text=cfgalways] at (axis cs:22,1.05) {BFS};
 \end{groupplot}
 \end{tikzpicture}
-\caption{THP \texttt{always} speedup over 4 KiB pages by working
+\caption{THP \texttt{always} speedup over THP off by working
 set (log speedup axis). Point labels show the share of cycles with
-a page walk in progress under 4 KiB pages.}
+a page walk in progress with THP off.}
 \label{fig:sensitivity}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{THP \texttt{always} speedup over 4 KiB pages by thread
+\caption{THP \texttt{always} speedup over THP off by thread
 count at fixed working sets. Micro: 250 hot passes, 2,500 at
 eight threads (longer runs suffered host splitting,
 Section~\ref{sec:limitations}).}
@@ -577,11 +577,12 @@ remaining experiments.
 \centering
 \input{figures/tradeoff.tex}
 
-\caption{Speedup over 4 KiB pages versus huge-page memory with
+\caption{Speedup over THP off versus huge-page memory with
 eight threads. The microbenchmark uses the hot phase after promotion;
 GAPBS uses the median trial time, without waiting for promotion.
 Huge-page memory is measured after the hot phase or final trial,
-respectively. The speedup axis is logarithmic.}
+respectively. The speedup axis is logarithmic. PageRank star: the
+fault handler restricted by hand to the outgoing-contributions array.}
 
 \label{fig:tradeoff}
 \end{figure*}
@@ -596,48 +597,58 @@ threshold can tell these arrays apart.
 Only BFS's frontier queue has no initialization loop and stays
 mostly untouched.
 
+We did not sweep the threshold because in our workloads it changes
+only the cost of promotion, not which regions are selected. In
+PageRank, every monitored region is fully touched except the last
+region of the neighbour array (377 of 512 pages), so any threshold
+up to 377 pages selects the same regions. In the uniform
+microbenchmarks, all regions have the same density, so a threshold
+promotes all of them or none. The threshold only sets how many
+handled faults a dense region pays (Section~\ref{sec:cost}): with
+thresholds of 1, 16, and 256 pages, PageRank reached 99, 99, and
+96\% of \texttt{always}'s speed, and the full-density microbenchmark
+matched \texttt{always} at all three, while its cold phase took 80,
+111, and 689 vs.\ 60 ms with THP off.
+
 Once promoted, huge pages perform the same regardless of mechanism.
 At full density, all four promoting configurations ended with
-512 MiB of huge pages and ran 3.7--4.0 times faster than 4 KiB
-pages. At 25\% density, \texttt{always} and khugepaged promoted the
+512 MiB of huge pages and ran 3.7--4.0 times faster than THP
+off. At 25\% density, \texttt{always} and khugepaged promoted the
 whole arena, running 5.5 times faster while growing RSS from 130
 to 514 MiB. The fault handler and khugepaged-256 left these regions
-at 4 KiB, keeping RSS at 130 MiB but running at 4 KiB speed.
+at 4 KiB, keeping RSS at 130 MiB but running at THP-off speed.
 In both uniform panels, a density threshold promotes all regions or
 none; hot sparse regions below the threshold are never promoted.
 
 The mixed-density panel shows the upper bound, where first-touch
 density predicts later use. Over 50,000 hot passes on only the dense
 regions, the fault handler and khugepaged-256 ran about 5.4 times
-faster than 4 KiB pages, like \texttt{always} and khugepaged, with
+faster than THP off, like \texttt{always} and khugepaged, with
 64 vs.\ 512 MiB of huge pages and 122 vs.\ 514 MiB of RSS.
 The fault handler also finished promotion sooner than
 khugepaged-256 (189 vs.\ 426 ms after the start). Its cold phase still took 189 vs.\ 18 ms
-with 4 KiB pages, because every first touch, sparse regions too, is
+with THP off, because every first touch, sparse regions too, is
 handled in userspace.
 These results need the hot phase to read only dense regions: reading every
 touched page leaves sparse pages at 4 KiB and still needing page
 walks, cutting the fault handler to 1.69 times vs.\ 5.51 for
 \texttt{always}.
 
-In PageRank, the fault handler reached 2.09 times 4 KiB speed (96\% of
+In PageRank, the fault handler reached 2.09 times THP-off speed (96\% of
 \texttt{always}'s 2.18), with 538 vs.\ 552 MiB of huge pages.
 Initialization pushes every monitored region past the threshold,
 promoting all arrays: the sequentially read 490 MiB neighbour array
 (likely gaining little) and the randomly read 16 MiB
 outgoing-contributions array that likely causes most page walks
-(Section~\ref{sec:sensitivity}). \todo{size-rule result: promoting
-only the small arrays keeps most of the speedup} The remaining gap
-to \texttt{always} likely reflects per-trial allocations: scores and
+(Section~\ref{sec:sensitivity}). Restricting the fault handler by
+hand to the outgoing-contributions array (star in
+Figure~\ref{fig:tradeoff}) kept 97\% of \texttt{always}'s speedup
+with 16 MiB of huge pages, the best case for selecting TLB-sensitive regions. The fault handler's
+remaining gap to \texttt{always} likely reflects per-trial allocations: scores and
 outgoing contributions are allocated each trial, so their first
 touches re-enter the fault handler (4,096 handled faults, 16
-collapses per trial). \todo{promote-on-first-touch check} Because
-initialization touches every region densely, the threshold hardly
-matters: selection is the same for any threshold up to 377 pages
-(74\%), the touched count of its least-touched region (the last of
-the neighbour array, read in order, so a higher threshold leaving it
-out matters little). In fact, a lower threshold selects the same regions with
-fewer handled faults. \todo{density=16 cost numbers}
+collapses per trial). Promoting at the first touch (threshold 1) closed most of this gap,
+reaching 99\% of \texttt{always}'s speed.
 
 In BFS, initialization touches the whole parent array but leaves
 most of the frontier queue untouched, so the fault handler promotes
@@ -655,15 +666,16 @@ Each configuration pays for promotion at a different point
 (Table~\ref{tab:cost}).
 \texttt{always} has the shortest cold phase, but uses more memory
 on sparse regions (Section~\ref{sec:tradeoff}).
-Both khugepaged configurations keep cold time near the 4 KiB
+Both khugepaged configurations keep cold time near the THP-off
 baseline (67 and 56 vs.\ 61 ms), but finish promotion about 0.7 s
 after the cold phase, leaving PageRank's first trial 23\% slower
 than its median (19\% for khugepaged-256). The fault handler
 promotes during first touches, so PageRank's first trial runs at
 nearly its steady-state speed.
 Its cost is the faults themselves: the microbenchmark's cold
-phase took 693 vs.\ 61 ms with 4 KiB pages, PageRank's build took
-10\% longer, and BFS trials took 53\% longer. At full density with
+phase took 693 vs.\ 61 ms with THP off, PageRank's build took
+10\% longer, and BFS trials took 53\% longer, because each trial
+allocates new arrays whose first touches go through the handler. At full density with
 eight threads, the fault handler and khugepaged-256 reached full
 promotion at similar times from the start (743 vs.\ 792 ms). The
 fault handler was slower with one thread (2,860 vs.\ 1,045 ms), but
@@ -686,7 +698,7 @@ BFS: median trial.}
  & cold & promote & build & trial 1 & trial \\
  & (ms) & (ms) & (s) & (ms) & (ms) \\
 \midrule
-4 KiB          & 61  & --      & 6.20 & 2122 & 30.2 \\
+THP off        & 61  & --      & 6.20 & 2122 & 30.2 \\
 always         & 29  & --      & 5.11 & 1091 & 29.0 \\
 khugepaged     & 67  & 681     & 6.24 & 1419 & 30.6 \\
 khugepaged-256 & 56  & 736     & 6.22 & 1375 & 30.4 \\
@@ -699,10 +711,10 @@ Up-front cost is paid once per region, while gains accrue with later
 accesses, so end-to-end speed depends on run length. End to end, the
 eight-thread, 2,500-pass microbenchmark took 809--859 ms with the
 fault handler, compared
-with 524 ms for 4 KiB pages and 149 ms for \texttt{always}. The fault handler needs about
-4,550--4,920 passes to break even with 4 KiB pages.
-In PageRank, it recovered its extra build time relative to 4 KiB
-pages in the first trial (1,142 vs.\ 2,122 ms), but the build and
+with 524 ms for THP off and 149 ms for \texttt{always}. The fault handler needs about
+4,550--4,920 passes to break even with THP off.
+In PageRank, it recovered its extra build time relative to THP
+off in the first trial (1,142 vs.\ 2,122 ms), but the build and
 five trials still took 12.54 s, 19\%
 longer than \texttt{always} and 2.6\% longer than khugepaged.
 BFS never recovers the cost: its per-trial arrays live for one short
@@ -712,10 +724,10 @@ By contrast, khugepaged has little cost in BFS because glibc keeps it from
 promoting most of the memory (Section~\ref{sec:allocators}).
 
 
-Handler cost scales poorly with threads. Relative to 4 KiB pages,
+Handler cost scales poorly with threads. Relative to THP off,
 the fault handler's cold phase was 7.8 times longer with one thread, 7.2
 with four, and 11.3 with eight: from four to eight threads, the
-4 KiB cold phase dropped 40\% while the fault handler's stayed near 0.7 s,
+THP-off cold phase dropped 40\% while the fault handler's stayed near 0.7 s,
 limited by the single handler thread. Every handled fault is a round
 trip in which the faulting thread sleeps until the handler resolves
 it and wakes it, serialized by that single thread. A dense region
@@ -742,7 +754,8 @@ settings (Figure~\ref{fig:allocators}; the microbenchmark uses no
 allocator). With \texttt{always}, PageRank's trials took 1.09 s with
 both allocators and BFS's 28.8 vs.\ 28.0 ms (glibc vs.\ TCMalloc). The
 fault handler saw identical faults and promotions, with trial times within
-run-to-run spread; with TCMalloc, PageRank ended with more huge
+run-to-run spread (its slower BFS trials come from these faults,
+Section~\ref{sec:cost}); with TCMalloc, PageRank ended with more huge
 pages (564 vs.\ 538 MiB) because TCMalloc keeps already-collapsed
 arrays freed by earlier trials instead of returning them to the OS.
 GAPBS gives Temeraire little to pack (over 98\% of resident memory
@@ -756,7 +769,7 @@ internally, out of reach of an interposed library, so it would need
 a rebuilt glibc or system-call interception. Only alignment
 differed: unmodified GAPBS left 11--13 MiB in 4 KiB pages with
 \texttt{always} under glibc vs.\ 6 MiB under TCMalloc, which aligns
-large arrays like our modified GAPBS. With 4 KiB pages, BFS ran 5\%
+large arrays like our modified GAPBS. With THP off, BFS ran 5\%
 faster with TCMalloc (28.5 vs.\ 30.1 ms), likely because TCMalloc
 reuses memory freed by the previous trial: under 400 page faults per
 trial vs.\ about 4,200 with glibc, which returns that memory to the
@@ -765,7 +778,7 @@ OS and faults it in again.
 The allocator changed how far khugepaged got: in BFS, it promoted
 only 150 MiB by the last trial with glibc (140 MiB in
 Figure~\ref{fig:tradeoff}) vs.\ 188 MiB with TCMalloc, where its
-trials took 10\% longer than with 4 KiB pages (31.4 vs.\ 28.5 ms,
+trials took 10\% longer than with THP off (31.4 vs.\ 28.5 ms,
 Figure~\ref{fig:allocators}).
 khugepaged scans in address order (16 MiB per wake-up), even over
 already-huge regions, trying the memory-map lock without waiting and
@@ -898,7 +911,7 @@ microbenchmark and reached 96\% on PageRank, yet was 19\% slower end
 to end over five trials (longer runs would approach 4\% per
 trial). On sparse hot regions it ran 5.5 times slower than
 \texttt{always} (384 MiB less RSS), and BFS trials took 53\% longer
-than 4 KiB pages (arrays live one 30 ms trial).
+than with THP off (arrays live one 30 ms trial).
 
 Compared with scan-time promotion in khugepaged-256, the fault handler
 selected the same regions and finished promotion before data was
@@ -918,59 +931,54 @@ HawkEye also measures translation overhead with hardware counters.
 Sampling TLB misses would point directly at regions
 needing huge pages.
 
-\textbf{Team contributions.}
-\begin{itemize}
-\setlength{\itemsep}{1pt}
-\setlength{\parskip}{0pt}
-\setlength{\topsep}{2pt}
-\item Serhat Bozkurt: \todo{contribution}
-\item Mathieu Guimond: \todo{contribution}
-\item Martin Sanchez Lopez: \todo{contribution}
-\item Aurore Ruobing Zhang: \todo{contribution}
-\end{itemize}
+\textbf{Team contributions.} Serhat Botan: promotion policy, report.
+Mathieu Guimond: evaluation and analysis, report.
+Martin Sanchez Lopez: evaluation and analysis, report.
+Aurore Ruobing Zhang: fault handler, report.
 
+{\footnotesize\urlstyle{same}
 \begin{thebibliography}{9}
 \raggedright
+\setlength{\parskip}{0pt}\setlength{\itemsep}{0pt}
 
 \bibitem{thp}
-Linux Kernel Documentation.
-\url{https://www.kernel.org/doc/html/latest/admin-guide/mm/transhuge.html}.
+The Linux Kernel Documentation. Transparent Hugepage Support.\\
+\url{https://docs.kernel.org/admin-guide/mm/transhuge.html}.
 
 \bibitem{userfaultfd}
-Linux Kernel Documentation.
-\url{https://www.kernel.org/doc/html/latest/admin-guide/mm/userfaultfd.html}.
+The Linux Kernel Documentation. Userfaultfd.\\
+\url{https://docs.kernel.org/admin-guide/mm/userfaultfd.html}.
 
 \bibitem{ingens}
-Y. Kwon et al. Coordinated and Efficient Huge Page Management
-with Ingens. OSDI '16.
-\url{https://www.usenix.org/conference/osdi16/technical-sessions/presentation/kwon}.
+Y. Kwon et al.
+Coordinated and efficient huge page management with Ingens.
+In \emph{Proc. OSDI}, 2016.
 
 \bibitem{temeraire}
-A. H. Hunter et al. Beyond malloc efficiency to fleet efficiency:
-a hugepage-aware memory allocator. OSDI '21.
-\url{https://www.usenix.org/conference/osdi21/presentation/hunter}.
+A. H. Hunter et al. Beyond malloc efficiency to fleet efficiency: a
+hugepage-aware memory allocator. In \emph{Proc. OSDI}, 2021.
 
 \bibitem{bpffault}
-T. Zussman et al.
-It's the Kernel's Fault! Custom Page Fault Handling With
-bpf\_fault. SOSP '26.
-\url{https://dl.acm.org/doi/10.1145/3830418.3843896}.
+T. Zussman et al. It's the kernel's fault! Custom page fault
+handling with bpf\_fault. In \emph{Proc. SOSP}, 2026.
 
 \bibitem{navarro}
-J. Navarro et al. Practical, Transparent
-Operating System Support for Superpages. OSDI '02.
+J. Navarro et al. Practical,
+transparent operating system support for superpages.
+In \emph{Proc. OSDI}, 2002.
 
 \bibitem{hawkeye}
-A. Panwar, S. Bansal, K. Gopinath. HawkEye: Efficient
-Fine-grained OS Support for Huge Pages. ASPLOS '19.
+A. Panwar, S. Bansal, and K. Gopinath. HawkEye: Efficient
+fine-grained OS support for huge pages. In \emph{Proc. ASPLOS}, 2019.
 
 \bibitem{gapbs}
-S. Beamer, K. Asanovi\'c, D. Patterson. The GAP Benchmark Suite.
+S. Beamer, K. Asanovi\'c, and D. Patterson. The GAP benchmark suite.
 arXiv:1508.03619, 2015.
 
 \bibitem{khselftest}
-Linux, \path{tools/testing/selftests/mm/khugepaged.c}.
+Linux kernel source. \path{tools/testing/selftests/mm/khugepaged.c}.
 
 \end{thebibliography}
+}
 
 \end{document}

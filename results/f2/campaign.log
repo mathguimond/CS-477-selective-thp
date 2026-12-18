@@ -1,0 +1,346 @@
+[warmup] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[warmup] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.19 s
+[warmup] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.14 s
+[warmup] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[warmup] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.60 s
+[warmup] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[warmup] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[warmup] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 0] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.05 s
+[rep 0] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 0] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.79 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.33 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 0 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.61 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 0] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 0] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.60 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 0 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 0] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.19 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.75 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.20 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 1] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.33 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 1] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.60 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 1 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[rep 1] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.21 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 1] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.74 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.67 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.79 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 1 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[rep 1] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.19 s
+[rep 1] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.07 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.20 s
+[rep 2 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 2] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.65 s
+[rep 2] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 2] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.79 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.61 s
+[rep 2] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 2] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 2] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.04 s
+[rep 2 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.07 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 3 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.67 s
+[rep 3] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 3 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 3] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.79 s
+[rep 3] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 3 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.20 s
+[rep 3] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.05 s
+[rep 3] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[rep 3 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 3 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 3] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 3] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 3 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 3] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.60 s
+[rep 3] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 3] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 3 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.08 s
+[rep 3 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.74 s
+[rep 3 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.33 s
+[rep 3 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 4 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 4] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.61 s
+[rep 4 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 4 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 4 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 4] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.06 s
+[rep 4 +counters] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.62 s
+[rep 4] khugepaged {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 4] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 4] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 4 +counters] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.07 s
+[rep 4] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 4] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 4 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 4] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 4] always {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.07 s
+[rep 4] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 4 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 4 +counters] 4k {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.20 s
+[rep 4 +counters] khugepaged:256 {'threads': 8, 'reps': 250, 'memory_mib': 512, 'density': 25, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[warmup] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[warmup] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.48 s
+[warmup] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.28 s
+[warmup] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.35 s
+[warmup] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.17 s
+[warmup] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[warmup] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[warmup] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[warmup] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[warmup] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.26 s
+[warmup] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.97 s
+[warmup] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.89 s
+[warmup] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 3.98 s
+[warmup] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.63 s
+[warmup] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 0 +counters] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 0] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 0 +counters] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.30 s
+[rep 0] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 0] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.17 s
+[rep 0] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 0 +counters] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.61 s
+[rep 0 +counters] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.93 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.92 s
+[rep 0] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.93 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.64 s
+[rep 0 +counters] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 0] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 0] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.02 s
+[rep 0] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 0 +counters] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.35 s
+[rep 0] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 0 +counters] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 0 +counters] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.28 s
+[rep 0] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 0] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.48 s
+[rep 0 +counters] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 0] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 0 +counters] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.49 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.91 s
+[rep 0 +counters] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.98 s
+[rep 0 +counters] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 3.99 s
+[rep 1 +counters] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 1 +counters] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.98 s
+[rep 1] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 1] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.17 s
+[rep 1] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.76 s
+[rep 1] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.29 s
+[rep 1] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.63 s
+[rep 1 +counters] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.48 s
+[rep 1 +counters] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 1 +counters] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 1 +counters] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 1] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.97 s
+[rep 1 +counters] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.21 s
+[rep 1] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.86 s
+[rep 1] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 1] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.25 s
+[rep 1 +counters] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.17 s
+[rep 1 +counters] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 1 +counters] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.29 s
+[rep 1] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 1 +counters] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 1] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.47 s
+[rep 1] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.34 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.96 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.01 s
+[rep 1 +counters] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.60 s
+[rep 2 +counters] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 2 +counters] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.78 s
+[rep 2 +counters] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.30 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.61 s
+[rep 2] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 2 +counters] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.98 s
+[rep 2] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.09 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 2 +counters] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.92 s
+[rep 2 +counters] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 2] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 2] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 2] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.88 s
+[rep 2] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.77 s
+[rep 2 +counters] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.49 s
+[rep 2 +counters] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.91 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.91 s
+[rep 2] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.47 s
+[rep 2] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.18 s
+[rep 2] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.01 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.06 s
+[rep 2 +counters] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 2] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.18 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.63 s
+[rep 2] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.28 s
+[rep 2 +counters] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.36 s
+[rep 2 +counters] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 2 +counters] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.20 s
+[rep 2] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.76 s
+[rep 3] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.90 s
+[rep 3] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.60 s
+[rep 3 +counters] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.97 s
+[rep 3] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.21 s
+[rep 3] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 3] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.97 s
+[rep 3 +counters] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.95 s
+[rep 3 +counters] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.48 s
+[rep 3 +counters] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.19 s
+[rep 3] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 3 +counters] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.19 s
+[rep 3 +counters] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.29 s
+[rep 3] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.29 s
+[rep 3 +counters] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 3] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.20 s
+[rep 3 +counters] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.98 s
+[rep 3 +counters] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.89 s
+[rep 3] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.46 s
+[rep 3] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 3] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 3] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.87 s
+[rep 3 +counters] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.65 s
+[rep 3] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 3] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.01 s
+[rep 3] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.81 s
+[rep 3 +counters] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.85 s
+[rep 3 +counters] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.35 s
+[rep 3 +counters] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.10 s
+[rep 3 +counters] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.76 s
+[rep 3 +counters] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 4 +counters] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.31 s
+[rep 4] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.87 s
+[rep 4] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.65 s
+[rep 4 +counters] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.36 s
+[rep 4] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.06 s
+[rep 4 +counters] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.92 s
+[rep 4] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.80 s
+[rep 4 +counters] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.21 s
+[rep 4] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.19 s
+[rep 4] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.51 s
+[rep 4] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 4 +counters] khugepaged {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 4] policy:kind=threshold,density=50% {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.82 s
+[rep 4] always {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.17 s
+[rep 4 +counters] policy:kind=threshold,density=50% {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 4.58 s
+[rep 4 +counters] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.14 s
+[rep 4] 4k {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.37 s
+[rep 4 +counters] 4k {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.84 s
+[rep 4] always {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.11 s
+[rep 4 +counters] policy:kind=threshold,density=50% {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.95 s
+[rep 4] always {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.32 s
+[rep 4] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.97 s
+[rep 4] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.75 s
+[rep 4 +counters] khugepaged:256 {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.03 s
+[rep 4] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.90 s
+[rep 4 +counters] khugepaged {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.83 s
+[rep 4 +counters] khugepaged:256 {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 2.25 s
+[rep 4 +counters] khugepaged:256 {'threads': 4, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.90 s
+[rep 4 +counters] 4k {'threads': 2, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.48 s
+[rep 4 +counters] khugepaged {'threads': 1, 'reps': 250, 'memory_mib': 512, 'density': 100, 'hot_density': None, 'pattern': 'sequential', 'wait': 1, 'allocator': 'glibc'} -> exit 0, 1.88 s
+[warmup] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.56 s
+[warmup] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.62 s
+[warmup] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.23 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.26 s
+[warmup] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.54 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.26 s
+[rep 0] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.55 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.27 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.55 s
+[rep 0 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.62 s
+[rep 0] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.06 s
+[rep 0] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.57 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.56 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.97 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.25 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.63 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.19 s
+[rep 1] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.60 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.36 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.26 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.56 s
+[rep 1] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.25 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.11 s
+[rep 1 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.59 s
+[rep 1] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.12 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.21 s
+[rep 2] khugepaged {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.24 s
+[rep 2] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 18.16 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.27 s
+[rep 2] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.56 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.60 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 17.81 s
+[rep 2 +counters] always {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 10.61 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.19 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 8, 'reps': 5, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 12.58 s
+[warmup] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.92 s
+[warmup] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.56 s
+[warmup] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[warmup] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.87 s
+[warmup] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.60 s
+[rep 0 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.99 s
+[rep 0] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.92 s
+[rep 0 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.94 s
+[rep 0] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.62 s
+[rep 0 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.58 s
+[rep 0] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.93 s
+[rep 0] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.55 s
+[rep 0 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.70 s
+[rep 0 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.00 s
+[rep 0] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.94 s
+[rep 1 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.70 s
+[rep 1] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.96 s
+[rep 1] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.55 s
+[rep 1 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.99 s
+[rep 1 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.95 s
+[rep 1] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.62 s
+[rep 1] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.93 s
+[rep 1 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.98 s
+[rep 1 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.58 s
+[rep 1] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.90 s
+[rep 2 +counters] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.00 s
+[rep 2] khugepaged {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.88 s
+[rep 2] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.89 s
+[rep 2 +counters] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.93 s
+[rep 2] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.55 s
+[rep 2 +counters] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.69 s
+[rep 2 +counters] 4k {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.00 s
+[rep 2 +counters] always {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 5.59 s
+[rep 2] khugepaged:256 {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 6.91 s
+[rep 2] policy:kind=threshold,density=50% {'threads': 8, 'reps': 16, 'graph_scale': 22, 'allocator': 'glibc'} -> exit 0, 7.66 s
+F2 DONE
